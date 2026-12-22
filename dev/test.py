@@ -74,12 +74,37 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(300); await pg.click('#tourSkip')
         drills = await pg.evaluate("()=>Object.keys(__hk.DR).filter(d=>!__hk.DR[d].jam)")
         for d in drills:
-            await pg.evaluate(f"()=>{{const h=__hk;h.ui.drill='{d}';h.cfg.fid=h.DR['{d}'].ear?'pmin':'aeo';h.cfg.lens={{t:'pos',i:0}};h.ui.auto=false;h.ui.reps={{'{d}':5}};document.getElementById('t-oef').click();}}")
-            await pg.click('#prStart'); fit = True
+            await pg.evaluate(f"()=>{{const h=__hk;h.ui.drill='{d}';h.cfg.fid=h.DR['{d}'].ear?'pmin':'aeo';h.cfg.lens={{t:'pos',i:0}};h.ui.auto=false;h.ui.reps={{'{d}':5}};document.getElementById('t-oef').click();document.querySelector('[data-ex={d}]').click();}}"); fit = True
             for _ in range(5): fit = (await pg.evaluate(ANSWER)) and fit
             score = await pg.inner_text('#dScore') if await pg.is_visible('#prDone') else '(niet afgerond)'
             check(f'ronde {d}: {score}', fit and score == '5 / 5', 'buiten beeld' if not fit else score)
         await ctx.close()
+        # 4. bediening: beginpunt kiezen, een tik begint meteen, stoppen brengt je terug, Start staat bovenaan de instellingen
+        for w, h in [(800, 360), (390, 780), (1200, 800)]:
+            ctx = await b.new_context(viewport={'width': w, 'height': h}); pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+            await pg.goto(URL); await pg.wait_for_timeout(300); await pg.click('#tourSkip'); bad = []
+            if not await pg.is_visible('#startQ'): bad.append('geen beginvraag')
+            for st in [0, 1, 2, 4, 6]:
+                await pg.click('#startBtn'); await pg.click(f"#startL [data-b='{st}']")
+                r = await pg.evaluate("()=>({cur:__hk.plan().cur,open:[...document.querySelectorAll('#stages details')].findIndex(d=>d.open),sub:__hk.plan().cards[0][2],n:__hk.plan().cards.length})")
+                if r['cur'] != st or r['open'] != st or r['n'] < 3 or await pg.is_visible('#startQ'): bad.append(f'beginpunt {st}: {r}')
+            await pg.click('#stages details:nth-child(3) summary')
+            chip = pg.locator("#stages [data-st='2'][data-p='1']"); await chip.click()
+            if not await pg.is_visible('#prRun') or await pg.evaluate("()=>__hk.run.fid+__hk.run.lens.t+scrollY") != 'minset0': bad.append('tik begint niet meteen')
+            await pg.click('#prStop')
+            if not await chip.is_visible(): bad.append('stoppen brengt niet terug naar de stap')
+            await pg.click("#stages [data-les='2']"); await pg.click("[data-lp='0']"); await pg.click('#prStop')
+            if not await pg.is_visible('#lesBody'): bad.append('stoppen brengt niet terug naar de uitleg')
+            await pg.click('#t-oef')
+            for d in await pg.evaluate("()=>Object.keys(__hk.DR)"):
+                await pg.click(f"[data-gear='{d}']")
+                if not await pg.evaluate("()=>{const r=prStart.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth}"): bad.append('Start buiten beeld: ' + d)
+                await pg.click('#prStart')
+                if not await pg.is_visible('#prRun'): bad.append('start niet: ' + d)
+                await pg.click('#prStop')
+            await pg.reload(); await pg.wait_for_timeout(300)
+            if await pg.is_visible('#startQ'): bad.append('beginvraag komt terug')
+            check(f'bediening {w}x{h}', not bad, bad); await ctx.close()
         check('geen JavaScript-fouten', not errs, errs[:3]); await b.close()
     print('\nALLES GOED' if not fails else f'\n{len(fails)} FOUT(EN): ' + '; '.join(fails)); sys.exit(1 if fails else 0)
 asyncio.run(main())

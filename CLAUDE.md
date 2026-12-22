@@ -39,6 +39,10 @@ Wie ook een artifact-voorvertoning wil: `python3 dev/artifact.py > bestand.html`
   Huidige oefeningen: naam, vind, trap, zoek, bouw, herken, wissel (scherm); hoor, hvind (gehoor); hspeel (gehoor + gitaar); gnoot, gtrap, gloop, gwissel, jam (gitaar).
 - **Leerpad**: `STAGES` (10 stappen, elk met `dr` = lijst van `[oefening, materiaal, lens]`), `LESSONS` (uitleg per stap: `h`, `p`, `b()` = diagrammen),
   `HOW` (denkstap per oefening). **Regel:** alles wat een oefening kan vragen, moet in de uitleg van die stap staan. "Welke is dit?" kiest uit de hele groep van het materiaal.
+- **Starten**: een tik op een oefening (leerpad, uitleg of Oefenen) begint meteen: `loadPreset` → `startRound`. `back`/`goBack` brengen je na Stoppen terug naar waar je vandaan kwam.
+  Tab Oefenen heeft twee schermen: `#prList` (lijst) en `#prCfg` (instellingen van één oefening, `openCfg()`, Start bovenaan).
+- **Beginpunt**: `BEGIN` + `ui.start` (index van de stap). Alleen gevraagd aan wie nog niets geoefend heeft; `plan()` stelt nieuwe stof voor vanaf die stap.
+- **Woorden in beeld**: "patroon" en "waar op de hals", niet "materiaal" en "lens" (die blijven alleen in de code). "Zo pak je het aan" in plaats van "Denkstap".
 - **Voortgang** (localStorage-sleutel `halskaart.v1`, niet hernoemen): per oefening de laatste 20 antwoorden `[ok,ms]`; `ms=-1` is niet geklokt.
   Niveaus `LVL` = Nieuw, Verkennen, Groeiend, Stevig, Vlot (`level(k)`), richttijden in `LIM`, spaced repetition in `review`/`isDue`.
   `plan()` stelt de dagkaarten samen (Herhalen, Nieuw/Vooruitkijken, Verdiepen, Afwisseling, Op gehoor, Met de gitaar); `ses…` is de sessie van tien minuten.
@@ -61,6 +65,10 @@ Wie ook een artifact-voorvertoning wil: `python3 dev/artifact.py > bestand.html`
 ## Wat ik (Claude) niet kan controleren
 Hoe het klinkt, hoe de microfoon zich gedraagt met een echte gitaar (lage E, de halve tel vasthouden bij "Landen op de drone"),
 hoe het er op de echte telefoon uitziet, en of de Google-lettertypen laden (in de testomgeving geblokkeerd). Vraag Daniël daarnaar.
+
+## Plan richting publicatie (besproken 22 december 2026)
+1. Bediening: gedaan. 2. Oefening "Dichtstbijzijnde drieklank" over een akkoordenschema: voorgesteld, nog niet gebouwd.
+3. Verkoopklaar: Engelse versie, back-up van voortgang, gratis deel en betaald deel: voorgesteld, nog niet besloten.
 
 ## Open ideeën (geen van alle toegezegd)
 "Zing de trap" (overlapt mogelijk met zijn aparte app EarQuest), akkoordwissels, metronoom en sequenties bij "Loop de vorm",

@@ -142,6 +142,14 @@ details.how summary{cursor:pointer;font-family:var(--f-d);font-weight:600;font-s
 .exlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .excard{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;display:grid;gap:1px;align-content:start}
 .excard b{font-family:var(--f-d);font-size:1rem}
+.exwrap{position:relative;display:grid}
+.exwrap .excard{padding-right:46px}
+.exgear{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.exgear:hover{color:var(--accent)}
+.exgear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.start0{border:1px solid var(--accent);border-radius:3px;padding:12px 14px;display:grid;gap:10px;background:var(--surface)}
+.start0 h3{font-size:1.15rem}
+.stlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
 .excard span{font-size:.82rem;color:var(--muted)}
 .excard .tag{font-family:var(--f-m);font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--c5)}
 .excard[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -270,7 +278,7 @@ html.pl #tourCard .btn{min-height:34px;padding:4px 14px;font-size:.9rem}
 
 <div class="app">
   <header class="top">
-    <div class="brand"><span>Fret<i>Quest</i></span><small>één hals, vijf lenzen</small></div>
+    <div class="brand"><span>Fret<i>Quest</i></span><small>de hals als één kaart</small></div>
     <nav class="tabs" role="tablist">
       <button role="tab" id="t-pad" aria-selected="true">Leerpad</button>
       <button role="tab" id="t-hals" aria-selected="false">Hals</button>
@@ -281,12 +289,13 @@ html.pl #tourCard .btn{min-height:34px;padding:4px 14px;font-size:.9rem}
 
   <main>
     <section id="v-pad">
+      <div class="start0" id="startQ" hidden><div><h3>Waar sta je nu?</h3><p class="muted small">Kies wat het best past. De app begint daar; alles blijft gewoon open.</p></div><div class="stlist" id="startL"></div></div>
       <div class="sesbar"><button class="btn" id="sesStart">Start sessie van 10 minuten</button><label class="tog"><input type="checkbox" id="sesGt"> Met gitaar</label><span class="muted small" id="sesInfo"></span></div>
       <div><span class="lbl">Vandaag</span><p class="muted small">Een afwisselende mix, afgestemd op waar je staat. De sessie doet ze achter elkaar; los kiezen kan ook. Wat je gedaan hebt, maakt plaats voor iets anders.</p></div>
       <div class="today" id="today"></div>
       <div><span class="lbl">Het pad</span><p class="muted small">Elke stap bouwt op de vorige, maar alles staat open: kies gerust zelf. De app houdt per oefening bij hoe stevig hij zit en stelt daar elke dag een andere mix op af.</p><div class="lvkey" style="margin-top:6px"><span><i></i>nieuw</span><span><i style="background:conic-gradient(var(--accent) 25%,transparent 0)"></i>verkennen</span><span><i style="background:conic-gradient(var(--accent) 50%,transparent 0)"></i>groeiend</span><span><i style="background:conic-gradient(var(--accent) 75%,transparent 0)"></i>stevig</span><span><i style="background:var(--ok)"></i>vlot</span></div><p id="manLink" hidden style="margin-top:8px"><a class="btn ghost" href="theorie.html" style="display:inline-flex;align-items:center;text-decoration:none">Theoriehandleiding</a></p></div>
       <div class="stages" id="stages"></div>
-      <div class="row"><button class="btn ghost" id="tourBtn">Rondleiding bekijken</button></div>
+      <div class="row"><button class="btn ghost" id="startBtn">Beginpunt wijzigen</button><button class="btn ghost" id="tourBtn">Rondleiding bekijken</button></div>
     </section>
 
     <section id="v-les" hidden><div id="lesBody" style="display:grid;gap:14px"></div></section>
@@ -305,17 +314,25 @@ html.pl #tourCard .btn{min-height:34px;padding:4px 14px;font-size:.9rem}
 
     <section id="v-oef" hidden>
       <div id="prSetup" style="display:grid;gap:12px">
-                <div id="prEx" style="display:grid;gap:12px"></div>
-        <div class="how" id="prHow"></div>
-        <div class="ctx" id="prCtx"></div>
+        <div id="prList" style="display:grid;gap:12px">
+          <p class="muted small">Tik op een oefening en hij begint. Met het knopje rechts stel je hem eerst in.</p>
+          <div class="ctx" id="prCtx0"></div>
+          <div id="prEx" style="display:grid;gap:12px"></div>
+        </div>
+        <div id="prCfg" style="display:grid;gap:12px" hidden>
+        <div class="row"><button class="btn" id="prStart">Start</button><button class="btn ghost" id="prBack">Alle oefeningen</button></div>
+        <div><h2 class="lesT" id="prName"></h2><p class="muted" id="prDesc"></p></div>
         <div class="row">
           <label class="tog"><input type="checkbox" id="prRk"> Willekeurige toonsoort</label>
           <label class="tog"><input type="checkbox" id="prRp"> Willekeurige positie</label>
           <label class="tog"><input type="checkbox" id="prHint"> Grondtonen tonen</label>
           <label class="tog"><input type="checkbox" id="prAuto"> Automatisch door bij goed</label>
         </div>
+        <div class="ctx" id="prCtx"></div>
         <div class="row" id="prRepsRow"><span class="lbl">Aantal per ronde</span><span class="row" id="prReps"></span></div>
-        <div class="row"><button class="btn" id="prStart">Start</button><span class="muted small" id="prSum"></span></div>
+        <span class="muted small" id="prSum"></span>
+        <div class="how" id="prHow"></div>
+        </div>
       </div>
 
       <div id="prRun" hidden style="display:grid;gap:8px">
@@ -323,7 +340,7 @@ html.pl #tourCard .btn{min-height:34px;padding:4px 14px;font-size:.9rem}
         <p class="prompt" id="prPrompt"></p>
         <div id="prBig" hidden><div class="bctx" id="bigCtx"></div><div class="bmain" id="bigMain"></div><div class="bsub" id="bigSub"></div></div>
         <div class="neck" id="prBoard"></div>
-        <details class="how" id="runHow"><summary>Denkstap</summary><p class="small" id="runHowT"></p></details>
+        <details class="how" id="runHow"><summary>Zo pak je het aan</summary><p class="small" id="runHowT"></p></details>
         <div class="live" id="prLive" hidden>
           <div><span class="lbl">Je speelt</span><div class="big" id="lvDeg">–</div></div>
           <div><span class="lbl">Land op</span><div class="big" id="lvTarget" style="color:var(--accent)">–</div></div>
@@ -345,7 +362,7 @@ html.pl #tourCard .btn{min-height:34px;padding:4px 14px;font-size:.9rem}
         <div class="big" id="dScore"></div>
         <p id="dText" class="muted"></p>
         <div id="dSes" class="small" hidden></div>
-        <div class="row"><button class="btn" id="dNext" hidden></button><button class="btn" id="dAgain">Nog een ronde</button><button class="btn ghost" id="dSetup">Andere oefening</button><button class="btn ghost" id="dPad">Naar het leerpad</button></div>
+        <div class="row"><button class="btn" id="dNext" hidden></button><button class="btn" id="dAgain">Nog een ronde</button><button class="btn ghost" id="dCfg">Aanpassen</button><button class="btn ghost" id="dSetup">Andere oefening</button><button class="btn ghost" id="dPad">Naar het leerpad</button></div>
       </div>
     </section>
 
@@ -438,7 +455,8 @@ function getLens(fid,root,lens){
   else if(lens.t==='str'){const s=lens.i||0;for(let fr=0;fr<=MAXF;fr++)add(s,fr);name=SNAME[s]+'-snaar';}
   else{for(let s=0;s<6;s++)for(let fr=0;fr<=MAXF;fr++)add(s,fr);}
   return{notes,win,name,hi:Math.max(MAXF,...notes.map(n=>n.f+1))};}
-const LENS={all:'Hele hals',pos:'CAGED-positie',nps:'3 noten per snaar',set:'Snaarset',str:'Eén snaar'};
+const LENS={all:'Hele hals',pos:'Per positie (CAGED)',nps:'3 noten per snaar',set:'Op drie snaren',str:'Op één snaar'};
+const LENSK={all:'hele hals',pos:'per positie',nps:'3 noten per snaar',set:'op drie snaren',str:'op één snaar'};   // kort, voor in een regel
 const lensCount={all:0,pos:5,nps:7,set:4,str:6};
 
 /* ================= opslag ================= */
@@ -626,19 +644,19 @@ function micUI(err){
   if(run.active&&run.q&&!run.jam)drawQ();}
 
 /* ================= context-balk (toonsoort, materiaal, lens) ================= */
-function renderCtx(el){
+function renderCtx(el,kort){
   const f=F[cfg.fid];if(cfg.lens.t==='nps'&&f.iv.length!==7)cfg.lens={t:'pos',i:0};
   const L=cfg.lens,n=lensCount[L.t];let idx='';
   for(let i=0;i<n;i++){let lab;
     if(L.t==='pos'){const sn=shapeName(getLens(cfg.fid,cfg.root,{t:'pos',i}).notes,cfg.fid);lab=(i+1)+(sn?' · '+sn.replace('-vorm',''):'');}
-    else if(L.t==='nps')lab='vanaf '+deg(cfg.fid,f.iv[i]);
+    else if(L.t==='nps')lab=deg(cfg.fid,f.iv[i]);
     else if(L.t==='set')lab=SNAME.slice(i,i+3).join('-');
     else lab=SNAME[i];
     idx+=`<button class="chip" data-li="${i}" aria-pressed="${(L.i||0)===i}">${lab}</button>`;}
-  el.innerHTML=`<div class="wide"><span class="lbl">Grondtoon</span><div class="row">${NOTE.map((nm,i)=>`<button class="chip k" data-root="${i}" aria-pressed="${cfg.root===i}">${rn(i,cfg.fid)}</button>`).join('')}</div></div>
-  <div><span class="lbl">Materiaal</span><select class="chip" data-fid aria-label="Materiaal">${Object.keys(GROUPS).map(g=>`<optgroup label="${GROUPS[g]}">${Object.keys(F).filter(k=>F[k].g===g).map(k=>`<option value="${k}"${k===cfg.fid?' selected':''}>${F[k].n}</option>`).join('')}</optgroup>`).join('')}</select></div>
-  <div class="lensd"><span class="lbl">Lens</span><select class="chip" data-lt aria-label="Lens">${Object.keys(LENS).map(k=>`<option value="${k}"${k===L.t?' selected':''}${k==='nps'&&f.iv.length!==7?' disabled':''}>${LENS[k]}</option>`).join('')}</select></div>
-  ${n?`<div class="wide lensd"><span class="lbl">${L.t==='pos'?'Positie':L.t==='nps'?'Patroon':L.t==='set'?'Snaren':'Snaar'}</span><div class="row">${idx}</div></div>`:''}`;}
+  el.innerHTML=`${kort?'':`<div class="wide"><span class="lbl">Grondtoon</span><div class="row">${NOTE.map((nm,i)=>`<button class="chip k" data-root="${i}" aria-pressed="${cfg.root===i}">${rn(i,cfg.fid)}</button>`).join('')}</div></div>`}
+  <div><span class="lbl">Patroon</span><select class="chip" data-fid aria-label="Patroon">${Object.keys(GROUPS).map(g=>`<optgroup label="${GROUPS[g]}">${Object.keys(F).filter(k=>F[k].g===g).map(k=>`<option value="${k}"${k===cfg.fid?' selected':''}>${F[k].n}</option>`).join('')}</optgroup>`).join('')}</select></div>
+  <div class="lensd"><span class="lbl">Waar op de hals</span><select class="chip" data-lt aria-label="Waar op de hals">${Object.keys(LENS).map(k=>`<option value="${k}"${k===L.t?' selected':''}${k==='nps'&&f.iv.length!==7?' disabled':''}>${LENS[k]}</option>`).join('')}</select></div>
+  ${n&&!kort?`<div class="wide lensd"><span class="lbl">${L.t==='pos'?'Positie':L.t==='nps'?'Vanaf welke trap':L.t==='set'?'Snaren':'Snaar'}</span><div class="row">${idx}</div></div>`:''}`;}
 function bindCtx(el,after){
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.root!=null)cfg.root=+b.dataset.root;else if(b.dataset.li!=null)cfg.lens.i=+b.dataset.li;else return;saveCfg();after();});
@@ -703,19 +721,19 @@ const DR={
   vind:{n:'Vind de noot',d:'Tik een noot op elke plek van de hals. Volg de octaafketting tot het eind.',free:1,make(){const p=wpick([...Array(12).keys()],x=>'n'+x),t=[];
     for(let s=0;s<6;s++)for(let f=0;f<=MAXF;f++)if((OPEN[s]+f)%12===p)t.push({s,f,iv:0,midi:OPEN[s]+f});   // de hele zichtbare hals, zodat de ketting nergens eerder ophoudt dan jij
     return{type:'tap',prompt:`Tik elke <em>${NOTE[p]}</em> op de hals`,dots:[],targets:t,lab:n=>({s:n.s,f:n.f,cls:'ok',label:NOTE[p]}),ek:'n'+p,inF:(s,f)=>(OPEN[s]+f)%12===p};}},
-  trap:{n:'Benoem de trap',d:'Een noot licht op. Welke trap is het ten opzichte van de grondtoon?',make(){const c=qctx(run.fid),cand=c.L.notes.filter(n=>n.iv!==0);
+  trap:{n:'Benoem de trap',d:'Een noot licht op. Welke trap is het, dus welk nummer vanaf de grondtoon?',make(){const c=qctx(run.fid),cand=c.L.notes.filter(n=>n.iv!==0);
     const n=wpick(cand,x=>c.fid+x.iv),f=F[c.fid];
     return{type:'choice',prompt:`<em>${kn(c)}</em>, ${c.L.name}: welke trap?`,win:c.L.win,hi:c.L.hi,dots:[...(run.hint?roots(c):[]),{s:n.s,f:n.f,cls:'tone',ring:'cur'}],
       choices:f.iv.filter(iv=>iv!==0).map(iv=>({l:deg(c.fid,iv),ok:iv===n.iv})),after:[...roots(c),nd(n,c.fid,'deg',{ring:'cur'})],ek:c.fid+n.iv,
       why:`${deg(c.fid,n.iv)} = ${nn(n.midi,c.fid,c.root)}`};}},
-  zoek:{n:'Zoek de trap',d:'Tik alle noten van één trap binnen de lens.',make(){const c=qctx(run.fid),f=F[c.fid];
+  zoek:{n:'Zoek de trap',d:'Tik alle noten van één trap, bijvoorbeeld elke 5.',make(){const c=qctx(run.fid),f=F[c.fid];
     const iv=wpick(f.iv.filter(v=>v!==0||!run.hint),x=>c.fid+x),t=c.L.notes.filter(n=>n.iv===iv);
     return{type:'tap',prompt:`<em>${kn(c)}</em>, ${c.L.name}: tik elke <em>${deg(c.fid,iv)}</em>`,win:c.L.win,hi:c.L.hi,dots:run.hint&&iv!==0?roots(c):[],targets:t,lab:n=>nd(n,c.fid,'deg'),ek:c.fid+iv,inF:(s,f)=>mod(OPEN[s]+f-c.root)===iv};}},
   bouw:{n:'Bouw de vorm',d:'Lege hals met alleen de grondtonen. Tik de hele vorm uit je hoofd.',make(){const c=qctx(run.fid,true);
     return{type:'tap',prompt:`Bouw <em>${kn(c)}</em> in ${c.L.name}`,win:c.L.win,hi:c.L.hi,dots:roots(c),targets:c.L.notes.filter(n=>n.iv!==0),lab:n=>nd(n,c.fid,'deg'),ek:c.fid+'b',inF:(s,f)=>F[c.fid].iv.includes(mod(OPEN[s]+f-c.root))};}},
-  herken:{n:'Welke is dit?',d:'Een patroon zonder labels. Herken het materiaal aan de vorm rond de grondtoon.',make(){const g=Object.keys(F).filter(k=>F[k].g===F[run.fid].g&&k!=='chr');
+  herken:{n:'Welke is dit?',d:'Een patroon zonder labels. Herken het aan de vorm rond de grondtoon.',make(){const g=Object.keys(F).filter(k=>F[k].g===F[run.fid].g&&k!=='chr');
     const fid=wpick(g,x=>'h'+x),c=qctx(fid,true);
-    return{type:'choice',prompt:'Welk materiaal is dit? De rode noot is de grondtoon.',win:c.L.win,hi:c.L.hi,dots:c.L.notes.map(n=>n.iv===0?nd(n,fid,'deg'):{s:n.s,f:n.f,cls:'tone'}),
+    return{type:'choice',prompt:'Welk patroon is dit? De gouden 1 is de grondtoon.',win:c.L.win,hi:c.L.hi,dots:c.L.notes.map(n=>n.iv===0?nd(n,fid,'deg'):{s:n.s,f:n.f,cls:'tone'}),
       choices:g.map(k=>({l:F[k].n,ok:k===fid})),after:c.L.notes.map(n=>nd(n,fid,'deg',{ring:(F[fid].ch||[]).includes(n.iv)?'ch':null})),ek:'h'+fid,why:`${kn(c)}: ${F[fid].iv.map(iv=>deg(fid,iv)).join(' ')}`};}},
   gnoot:{n:'Speel de noot',d:'De app noemt een noot en een snaar. Speel hem. De microfoon controleert de toon, niet de snaar.',gt:1,free:1,make(){const s=rnd(6),f=1+rnd(11),n={s,f,midi:OPEN[s]+f,iv:0};
     return{type:'play',loose:1,big:{main:NOTE[n.midi%12],sub:`op de <b>${SNAME[s]}</b>-snaar`,ctx:''},prompt:`Speel <em>${NOTE[n.midi%12]}</em> op de <em>${SNAME[s]}</em>-snaar`,dots:[],seq:[n],lab:x=>({s:x.s,f:x.f,cls:'ok',label:NOTE[x.midi%12]}),ek:'n'+n.midi%12};}},
@@ -762,21 +780,34 @@ const statKey=(d,fid,lt)=>DR[d].free?d:`${d}|${fid}|${DR[d].nolens?'all':DR[d].f
 const REPS=[5,10,15,20,30,40,50];
 const ROUND=d=>(ui.reps&&ui.reps[d])||(d==='bouw'||d==='gloop'?5:d==='gwissel'?3:10);
 
+/* twee schermen: de lijst (tik = meteen beginnen) en de instellingen van één oefening */
+let cfgOpen=false;
+const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>';
 function renderSetup(){
-  const grp=[['Op scherm',k=>!DR[k].gt&&!DR[k].ear],['Op gehoor',k=>DR[k].ear],['Op gitaar',k=>DR[k].gt&&!DR[k].ear]];
-  $('prEx').innerHTML=grp.map(([t,fn])=>`<div class="exgrp"><span class="lbl">${t}</span><div class="exlist">${Object.keys(DR).filter(fn).map(k=>`<button class="excard" data-ex="${k}" aria-pressed="${ui.drill===k}">${DR[k].ear&&DR[k].gt?'<span class="tag">met gitaar</span>':''}<b>${DR[k].n}</b><span>${DR[k].d}</span></button>`).join('')}</div></div>`).join('');
+  $('prList').hidden=cfgOpen;$('prCfg').hidden=!cfgOpen;
+  if(!cfgOpen){renderCtx($('prCtx0'),true);
+    const grp=[['Op scherm',k=>!DR[k].gt&&!DR[k].ear],['Op gehoor',k=>DR[k].ear],['Op gitaar',k=>DR[k].gt&&!DR[k].ear]];
+    $('prEx').innerHTML=grp.map(([t,fn])=>`<div class="exgrp"><span class="lbl">${t}</span><div class="exlist">${Object.keys(DR).filter(fn).map(k=>`<div class="exwrap"><button class="excard" data-ex="${k}">${DR[k].ear&&DR[k].gt?'<span class="tag">met gitaar</span>':''}<b>${DR[k].n}</b><span>${DR[k].d}</span></button><button class="exgear" data-gear="${k}" aria-label="${DR[k].n} instellen" title="Instellen">${GEAR}</button></div>`).join('')}</div></div>`).join('');
+    return;}
+  $('prName').textContent=DR[ui.drill].n;$('prDesc').textContent=DR[ui.drill].d;
   renderCtx($('prCtx'));$('prCtx').hidden=!!DR[ui.drill].free;$('prCtx').classList.toggle('nolens',!!(DR[ui.drill].nolens||DR[ui.drill].fixlens));
-  $('prHow').innerHTML=`<span class="lbl">Denkstap</span><p class="small">${HOW[ui.drill]}</p>`;
+  $('prHow').innerHTML=`<span class="lbl">Zo pak je het aan</span><p class="small">${HOW[ui.drill]}</p>`;
   $('prRk').checked=ui.rk;$('prRp').checked=ui.rp;$('prHint').checked=ui.hint;$('prAuto').checked=ui.auto;
   const d=DR[ui.drill];$('prRk').parentElement.hidden=!!d.free||!!d.jam;$('prRp').parentElement.hidden=!!d.free||!!d.jam||(!d.fixlens&&!lensCount[cfg.lens.t]);
   $('prHint').parentElement.hidden=!['trap','zoek','gtrap','gloop','hspeel','gwissel'].includes(ui.drill);
   $('prRp').parentElement.hidden=$('prRp').parentElement.hidden||!!d.nolens;$('prRk').nextSibling.textContent=d.ear?' Willekeurige toonsoort per ronde':' Willekeurige toonsoort';
+  /* wat de app zelf loot, hoef je niet te kiezen */
+  const wide=$('prCtx').querySelectorAll('.wide');wide[0].hidden=!d.jam&&ui.rk;if(wide[1])wide[1].hidden=!$('prRp').parentElement.hidden&&ui.rp;
   $('prRepsRow').hidden=!!d.jam;$('prReps').innerHTML=REPS.map(n=>`<button class="chip k" data-reps="${n}" aria-pressed="${ROUND(ui.drill)===n}">${n}</button>`).join('');
   $('prSum').textContent=d.jam?'Geen ronde: speel zo lang je wilt.':`Ronde van ${ROUND(ui.drill)}. Richttijd: ongeveer ${LIM[ui.drill]} s per ${['naam','trap','herken','hoor'].includes(ui.drill)?'antwoord':'noot'}.`+(d.ear?' Zet je geluid aan; een koptelefoon werkt het best.':'');}
-$('prEx').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){ui.drill=b.dataset.ex;saveCfg();renderSetup();}});
-bindCtx($('prCtx'),renderSetup);
+$('prEx').addEventListener('click',e=>{const g=e.target.closest('[data-gear]'),b=e.target.closest('[data-ex]');back='oef';ses=null;
+  if(g){ui.drill=g.dataset.gear;saveCfg();openCfg();}
+  else if(b){ui.drill=b.dataset.ex;saveCfg();Au.ensure();startRound();}});
+function openCfg(){cfgOpen=true;mode('setup');renderSetup();window.scrollTo(0,0);}
+$('prBack').onclick=()=>{cfgOpen=false;renderSetup();window.scrollTo(0,0);};
+bindCtx($('prCtx'),renderSetup);bindCtx($('prCtx0'),renderSetup);
 $('prReps').addEventListener('click',e=>{const b=e.target.closest('[data-reps]');if(!b)return;ui.reps=ui.reps||{};ui.reps[ui.drill]=+b.dataset.reps;saveCfg();renderSetup();});
-for(const [id,k] of [['prRk','rk'],['prRp','rp'],['prHint','hint'],['prAuto','auto']])$(id).onchange=e=>{ui[k]=e.target.checked;saveCfg();};
+for(const [id,k] of [['prRk','rk'],['prRp','rp'],['prHint','hint'],['prAuto','auto']])$(id).onchange=e=>{ui[k]=e.target.checked;saveCfg();renderSetup();};
 const PL=window.matchMedia('(orientation: landscape) and (max-height: 540px)');
 const setPL=()=>document.documentElement.classList.toggle('pl',PL.matches);setPL();if(PL.addEventListener)PL.addEventListener('change',setPL);
 let wake=null;
@@ -787,10 +818,13 @@ function mode(m){document.body.classList.toggle('running',m==='run');
     else{if(wake){wake.release().catch(()=>{});wake=null;}if(document.fullscreenElement&&document.exitFullscreen&&!window.matchMedia('(display-mode: fullscreen)').matches)document.exitFullscreen().catch(()=>{});}}catch(e){}
   $('prSetup').hidden=m!=='setup';$('prRun').hidden=m!=='run';$('prDone').hidden=m!=='done';}
 
+/* waar een ronde vandaan kwam, zodat stoppen je daar weer brengt */
+let back='oef',backY=0;
+function goBack(){const y=backY,v=back;show(v);window.scrollTo(0,v==='oef'?0:y);}
 function startRound(n){
   Object.assign(run,{drill:ui.drill,fid:cfg.fid,lens:Object.assign({},cfg.lens),rk:ui.rk,rp:ui.rp,hint:ui.hint,i:0,res:[],active:true,jam:null,ear:null,muteUntil:0});
   run.key=statKey(run.drill,run.fid,run.lens.t);run.n=typeof n==='number'?n:ROUND(run.drill);run.lv0=level(run.key);
-  const d=DR[run.drill];mode('run');$('runHowT').textContent=HOW[run.drill];$('prMic').hidden=!d.gt;$('prLive').hidden=!d.jam;$('droneBtn').hidden=!d.jam;$('prChoices').innerHTML='';
+  const d=DR[run.drill];mode('run');window.scrollTo(0,0);$('runHowT').textContent=HOW[run.drill];$('prMic').hidden=!d.gt;$('prLive').hidden=!d.jam;$('droneBtn').hidden=!d.jam;$('prChoices').innerHTML='';
   if(d.gt)micUI();
   $('earAgain').hidden=$('earRoot').hidden=!d.ear;
   if(d.ear){/* toonsoort neerzetten: akkoord, dan (behalve bij naspelen, waar de microfoon luistert) een zachte drone eronder */
@@ -799,7 +833,7 @@ function startRound(n){
   if(d.jam)startJam();else nextQ();}
 /* laat de vraag horen; de microfoon luistert pas weer als het voorbeeld is uitgeklonken */
 function earPlay(na){const q=run.q;if(!q||!q.play)return;const eind=Au.seq(q.play,.45,na||0);run.muteUntil=performance.now()+(eind+.9)*1000;return eind;}
-function meta(){const d=DR[run.drill];$('prMeta').innerHTML=`${ses?`Sessie, onderdeel ${ses.i+1} · `:''}<b style="color:var(--fg)">${d.n}</b>${d.free?'':' · '+esc(F[run.fid].n)+(d.nolens||d.fixlens?'':' · '+LENS[run.lens.t])}`;
+function meta(){const d=DR[run.drill];$('prMeta').innerHTML=`${ses?`Sessie, onderdeel ${ses.i+1} · `:''}<b style="color:var(--fg)">${d.n}</b>${d.free?'':' · '+esc(F[run.fid].n)+(d.nolens||d.fixlens?'':' · '+LENSK[run.lens.t])}`;
   $('prPips').innerHTML=d.jam?'':run.n>12?`<b style="color:var(--fg);font-variant-numeric:tabular-nums">${Math.min(run.i+1,run.n)} / ${run.n}</b><span class="muted">&nbsp;· ${run.res.filter(r=>r.ok).length} goed</span>`:Array.from({length:run.n},(_,i)=>`<span class="pip ${i<run.res.length?(run.res[i].ok?'ok':'no'):i===run.i?'now':''}"></span>`).join('');}
 function nextQ(){
   clearTimeout(run.tm);if(run.i>=run.n)return finishRound();
@@ -858,19 +892,19 @@ $('prNext').onclick=nextQ;
 $('earAgain').onclick=()=>{if(run.active&&run.q){Au.hush();earPlay(0);}};
 $('earRoot').onclick=()=>{if(run.active&&run.ear){Au.note(run.q&&run.q.ref?run.q.ref.midi:60+mod(run.ear.root),0,.8);run.muteUntil=performance.now()+1500;}};
 $('prShow').onclick=()=>finish(false,'Dit is het antwoord.');
-$('prStop').onclick=()=>{ses=null;stopRun(true);};
+$('prStop').onclick=()=>{ses=null;stopRun();goBack();};
 $('dNext').onclick=()=>{if(ses)sesGo();};
 $('sesStart').onclick=sesStartNow;
 $('sesGt').onchange=e=>{ui.sesGt=e.target.checked;saveCfg();};
-function stopRun(toSetup,keepMic){clearTimeout(run.tm);clearInterval(run.jt);run.active=false;run.jam=null;Au.stopDrone();Au.hush();if(!keepMic)Mic.stop();$('droneBtn').classList.remove('on');$('droneBtn').textContent='Drone aan';if(toSetup){mode('setup');renderSetup();}}
+function stopRun(keepMic){clearTimeout(run.tm);clearInterval(run.jt);run.active=false;run.jam=null;Au.stopDrone();Au.hush();if(!keepMic){Mic.stop();mode('setup');}$('droneBtn').classList.remove('on');$('droneBtn').textContent='Drone aan';}
 function finishRound(){const ok=run.res.filter(r=>r.ok).length,tm=run.res.filter(r=>r.ms!=null),avg=tm.length?tm.reduce((a,r)=>a+r.ms,0)/tm.length/1000:null,L=limOf(run.key);
   const unit=['tap','play'].includes(run.q.type)?'noot':'antwoord',voor=run.lv0||0;
   review(run.key,ok/run.res.length);
-  stopRun(false,true);mode('done');$('dScore').textContent=`${ok} / ${run.res.length}`;
+  stopRun(true);mode('done');$('dPad').textContent=back==='les'?'Terug naar de uitleg':'Naar het leerpad';$('dScore').textContent=`${ok} / ${run.res.length}`;
   const r=store.rev[run.key],na=level(run.key);
   $('dText').textContent=(avg==null?'':`Gemiddeld ${avg.toFixed(1).replace('.',',')} s per ${unit} (richttijd ${L/1000} s), het eerste antwoord niet meegeteld. `)+`Niveau: ${LVL[na].toLowerCase()}${na>voor?', een stap omhoog':''}.`+(r?` Komt terug over ${r.due-dayNo()} ${r.due-dayNo()===1?'dag':'dagen'}.`:'');
   sesAfter(ok,run.res.length);}
-$('dAgain').onclick=()=>startRound();$('dSetup').onclick=()=>{ses=null;Mic.stop();mode('setup');renderSetup();};$('dPad').onclick=()=>show('pad');
+$('dAgain').onclick=()=>startRound();$('dSetup').onclick=()=>show('oef');$('dCfg').onclick=()=>{ses=null;Mic.stop();openCfg();};$('dPad').onclick=()=>{if(back==='oef')show('pad');else goBack();};
 $('prStart').onclick=()=>{Au.ensure();ses=null;startRound();};
 $('micBtn').onclick=()=>Mic.on?Mic.stop():Mic.start();
 $('micGate').value=ui.gate;$('micGate').oninput=e=>{ui.gate=+e.target.value;saveCfg();};
@@ -921,7 +955,7 @@ const STAGES=[
 ];
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 const pKey=p=>statKey(p[0],p[1],p[2]);
-const pLabel=p=>DR[p[0]].free?DR[p[0]].n:`${DR[p[0]].n} · ${F[p[1]].n}${DR[p[0]].nolens||DR[p[0]].fixlens?'':' · '+LENS[p[2]].toLowerCase()}`;
+const pLabel=p=>DR[p[0]].free?DR[p[0]].n:`${DR[p[0]].n} · ${F[p[1]].n}${DR[p[0]].nolens||DR[p[0]].fixlens?'':' · '+LENSK[p[2]]}`;
 const stageProg=st=>st.dr.reduce((a,p)=>a+level(pKey(p)),0)/(4*st.dr.length);
 /* hoe ver de schermoefeningen van een stap gemiddeld zijn (0 tot 4); gitaar en gehoor lopen hun eigen spoor */
 const stageLvl=st=>{const d=st.dr.filter(p=>!DR[p[0]].gt&&!DR[p[0]].ear);return d.reduce((a,p)=>a+level(pKey(p)),0)/Math.max(1,d.length);};
@@ -934,52 +968,62 @@ function sesStartNow(){Au.ensure();const pl=plan(),q=pl.cards.filter(c=>sesOk(c[
   for(const p of STAGES[pl.cur].dr.concat(pl.uniq)){if(q.length>=4)break;if(sesOk(p)&&level(pKey(p))<4&&!q.some(x=>pKey(x)===pKey(p)))q.push(p);}
   if(!q.length)return;ses={q,i:0,t0:Date.now(),res:[],cur:pl.cur,base:q.length};sesGo();}
 function sesGo(){const p=ses.q[ses.i];ui.drill=p[0];if(p[1]){cfg.fid=p[1];cfg.lens={t:p[2],i:0};}ui.rk=true;ui.rp=true;saveCfg();
-  ses.go=true;show('oef');ses.go=false;startRound(SREPS(p[0]));}
+  back='pad';backY=0;ses.go=true;show('oef');ses.go=false;startRound(SREPS(p[0]));}
 function sesAfter(ok,n){const dn=$('dNext'),box=$('dSes');
-  if(!ses){dn.hidden=true;box.hidden=true;$('dAgain').hidden=$('dSetup').hidden=false;return;}
+  if(!ses){dn.hidden=true;box.hidden=true;$('dAgain').hidden=$('dSetup').hidden=$('dCfg').hidden=false;return;}
   ses.res.push([pLabel(ses.q[ses.i]),ok,n]);ses.i++;const min=(Date.now()-ses.t0)/60000;
   /* nog tijd over en niets meer gepland: een vers voorstel, anders dezelfde onderdelen nog een keer */
   if(ses.i>=ses.q.length&&min<SMIN-2){const more=plan().cards.map(c=>c[1]).find(p=>sesOk(p)&&!ses.q.some(x=>pKey(x)===pKey(p)));ses.q.push(more||ses.q[ses.i%ses.base]);}
   const klaar=ses.i>=ses.q.length||min>=SMIN;
   box.hidden=false;box.innerHTML=ses.res.map(r=>`<span>${esc(r[0])}: <b>${r[1]} / ${r[2]}</b></span>`).join('');
-  $('dAgain').hidden=$('dSetup').hidden=true;
+  $('dAgain').hidden=$('dSetup').hidden=$('dCfg').hidden=true;
   if(klaar){dn.hidden=true;$('dScore').textContent='Sessie klaar';$('dText').textContent=`${ses.res.length} onderdelen in ${Math.max(1,Math.round(min))} minuten.`;ses=null;}
   else{dn.hidden=false;dn.textContent='Volgende: '+pLabel(ses.q[ses.i]);$('dText').textContent=`${Math.max(1,Math.round(min))} van ${SMIN} minuten. `+$('dText').textContent;}}
-function loadPreset(p){ses=null;ui.drill=p[0];if(p[1]){cfg.fid=p[1];cfg.lens={t:p[2],i:0};}ui.rk=!DR[p[0]].jam;ui.rp=true;saveCfg();show('oef');}
+function loadPreset(p,van){ses=null;ui.drill=p[0];if(p[1]){cfg.fid=p[1];cfg.lens={t:p[2],i:0};}ui.rk=!DR[p[0]].jam;ui.rp=true;saveCfg();
+  back=van||'pad';backY=window.scrollY;Au.ensure();show('oef');startRound();}
 /* Het voorstel voor vandaag. Geen poort: nieuw materiaal komt erbij zodra de vorige stap gemiddeld 'groeiend' is,
    terwijl ouder materiaal blijft terugkomen. Wat je vandaag al deed valt af, zodat er steeds iets anders klaarstaat. */
 function plan(){
   const prog=STAGES.map(stageProg),all=[];
   STAGES.forEach((st,si)=>st.dr.forEach(p=>{if(!all.some(x=>pKey(x.p)===pKey(p)))all.push({p,si,k:pKey(p),lv:level(pKey(p)),d:DR[p[0]]});}));
-  let front=STAGES.findIndex(st=>stageLvl(st)<2);if(front<0)front=STAGES.length-1;
+  /* het zelfgekozen beginpunt: nieuwe voorstellen komen vanaf daar; eerdere stappen blijven open maar dringen zich niet op */
+  const van=ui.start||0;let front=STAGES.findIndex((st,i)=>i>=van&&stageLvl(st)<2);if(front<0)front=STAGES.length-1;
   const cards=[],has=x=>cards.some(c=>pKey(c[1])===x.k),put=(l,x,sub)=>{if(x&&!has(x)){cards.push([l,x.p,sub]);return true;}return false;};
   const fresh=x=>!doneToday(x.k)&&!has(x),since=x=>{const l=store.last&&store.last[x.k];return l==null?7:Math.min(7,dayNo()-l);};
   const best=(list,f)=>list.filter(fresh).sort((a,b)=>f(b)-f(a))[0];
   const need=x=>(4-x.lv)+since(x)*.3+dayRand(x.k)*1.5;
   /* in een eigen spoor (gehoor, gitaar): eerst het eerstvolgende in de volgorde van het pad, daarna wat nog kan groeien, daarna iets bekends */
-  const track=list=>list.find(x=>x.lv<2&&fresh(x))||best(list.filter(x=>x.lv<4),need)||best(list,x=>dayRand('t'+x.k));
+  const track=list=>list.find(x=>x.lv<2&&x.si>=van&&fresh(x))||best(list.filter(x=>x.lv<4),need)||best(list,x=>dayRand('t'+x.k));
   const scr=all.filter(x=>!x.d.gt&&!x.d.ear),ear=all.filter(x=>x.d.ear&&!x.d.gt),gt=all.filter(x=>x.d.gt&&!x.d.jam),jam=all.filter(x=>x.d.jam);
   all.filter(x=>isDue(x.k)&&fresh(x)).sort((a,b)=>store.rev[a.k].due-store.rev[b.k].due).slice(0,2).forEach(x=>put('Herhalen',x,'Zat stevig, komt vandaag terug'));
-  const nw=scr.find(x=>x.lv===0&&x.si<=front&&fresh(x))||scr.find(x=>x.lv===0&&x.si===front+1&&fresh(x));   // hooguit één stap vooruit
+  const nw=scr.find(x=>x.lv===0&&x.si>=van&&x.si<=front&&fresh(x))||scr.find(x=>x.lv===0&&x.si===front+1&&fresh(x));   // hooguit één stap vooruit
   put(nw&&nw.si>front?'Vooruitkijken':'Nieuw',nw,nw?'Stap '+ROMAN[nw.si]+' · '+STAGES[nw.si].t:'');
   put('Verdiepen',best(scr.filter(x=>x.lv>=1&&x.lv<=2&&x.si<=front),need),'Hier zit nog groei in');
   const used=()=>new Set(cards.map(c=>c[1][0]));
   put('Afwisseling',best(scr.filter(x=>x.lv>=1&&!used().has(x.p[0])),x=>dayRand('a'+x.k)+since(x)*.1),'Iets anders, om het fris te houden');
   put('Op gehoor',track(ear)||ear[0],'Alleen luisteren, met koptelefoon');
   const gtNow=gt.filter(x=>x.si<=front);
-  put('Met de gitaar',track(gtNow)||best(jam.filter(x=>x.si<=front),x=>dayRand(x.k))||gt[0],'Vijf minuten is genoeg');
+  put('Met de gitaar',track(gtNow.some(x=>x.si>=van)?gtNow:gt.filter(x=>x.si>=van||x.si<=front))||best(jam.filter(x=>x.si<=front),x=>dayRand(x.k))||gt[0],'Vijf minuten is genoeg');
   return{prog,cur:front,cards,due:all.filter(x=>isDue(x.k)).map(x=>x.p),uniq:all.map(x=>x.p)};}
+/* waar begin je? Eenmalig gevraagd aan wie nog niets geoefend heeft; daarna onderaan het leerpad te wijzigen */
+const BEGIN=[['Ik begin net','De noten op de hals ken ik nog niet.',0],['Ik vind de meeste noten','Afstanden en trappen zijn nieuw voor mij.',1],['Ik ken intervallen','Ik wil drieklanken en CAGED leren.',2],
+  ['Ik speel pentatonisch','Ik wil weten welke noten ik speel.',4],['Ik ken de ladders','Ik wil verder met arpeggio’s en modi.',6]];
+let openSt=null,askStart=false;
+$('startL').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;ui.start=+b.dataset.b;askStart=false;openSt=null;saveCfg();renderPad();window.scrollTo(0,0);});
+$('startBtn').onclick=()=>{askStart=true;renderPad();window.scrollTo(0,0);};
 function renderPad(){
+  $('startQ').hidden=!(askStart||(ui.start==null&&!Object.keys(store.stats).length));
+  $('startL').innerHTML=BEGIN.map(b=>`<button class="tcard" data-b="${b[2]}"><b>${b[0]}</b><span class="muted small">${b[1]} Je begint bij stap ${ROMAN[b[2]]}.</span></button>`).join('');
   const {prog,cur,cards,due}=plan();
   $('today').innerHTML=cards.map((c,i)=>`<button class="tcard" data-tc="${i}"><span class="lbl">${c[0]}</span><b>${esc(pLabel(c[1]))}</b><span class="muted small">${esc(c[2])}</span></button>`).join('');
   $('today').onclick=e=>{const b=e.target.closest('[data-tc]');if(b)loadPreset(cards[+b.dataset.tc][1]);};
   const sk=streak();$('sesGt').checked=!!ui.sesGt;
   $('sesInfo').textContent=[sk?`Reeks: ${sk} ${sk===1?'dag':'dagen'}`:'',due.length?`${due.length} te herhalen`:''].filter(Boolean).join(' · ');
-  $('stages').innerHTML=STAGES.map((s,i)=>`<details class="stage"${i===cur?' open':''}><summary><span class="no">${ROMAN[i]}</span><h3>${s.t}<small>${s.s}</small></h3><span class="bar${prog[i]>=.8?' done':''}" title="${LVL[Math.round(prog[i]*4)]}"><span style="width:${Math.round(prog[i]*100)}%"></span></span></summary>
+  $('stages').innerHTML=STAGES.map((s,i)=>`<details class="stage"${i===(openSt==null?cur:openSt)?' open':''}><summary><span class="no">${ROMAN[i]}</span><h3>${s.t}<small>${s.s}</small></h3><span class="bar${prog[i]>=.8?' done':''}" title="${LVL[Math.round(prog[i]*4)]}"><span style="width:${Math.round(prog[i]*100)}%"></span></span></summary>
     <div class="sbody"><p>${s.why}</p><div class="plist">${s.dr.map((p,j)=>{const lv=level(pKey(p)),du=isDue(pKey(p));return`<button class="pchip" data-st="${i}" data-p="${j}" title="${LVL[lv]}${du?', komt vandaag terug':''}"><i class="m${du?' d':''}" style="background:conic-gradient(var(--${lv===4?'ok':'accent'}) ${lv*25}%,transparent 0)"></i><span>${esc(pLabel(p))}</span>${DR[p[0]].ear?'<span class="tag">gehoor</span>':''}${DR[p[0]].gt?'<span class="tag">gitaar</span>':''}</button>`;}).join('')}</div>
     <div class="row"><button class="btn" data-les="${i}">Uitleg</button><button class="btn ghost" data-view="${i}">Bekijk op de hals</button></div></div></details>`).join('');}
 $('stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.p!=null)loadPreset(STAGES[+b.dataset.st].dr[+b.dataset.p]);
+  if(b.dataset.p!=null){openSt=+b.dataset.st;return loadPreset(STAGES[openSt].dr[+b.dataset.p]);}
   if(b.dataset.les!=null){lesI=+b.dataset.les;show('les');}
   if(b.dataset.view!=null){const v=STAGES[+b.dataset.view].view;cfg.fid=v[0];cfg.lens={t:v[1],i:0};saveCfg();show('hals');}});
 
@@ -1038,7 +1082,7 @@ const LESSONS=[
    b:()=>[LB('aug',0,{t:'set',i:3},{cap:'C overmatig: 1 3 ♯5'})]},
   {h:'Vier soorten uit elkaar houden',p:'Kijk in twee stappen. Eerst de terts: groot (3) of klein (♭3). Dan de kwint: zuiver, verlaagd of verhoogd. Grote terts met zuivere kwint is majeur, met ♯5 overmatig. Kleine terts met zuivere kwint is mineur, met ♭5 verminderd. Zo werkt ook de oefening Welke is dit.',
    b:()=>[LB('maj',0,{t:'set',i:3},{cap:'Majeur: 3 en 5'}),LB('min',0,{t:'set',i:3},{cap:'Mineur: ♭3 en 5'}),LB('dim',0,{t:'set',i:3},{cap:'Verminderd: ♭3 en ♭5'}),LB('aug',0,{t:'set',i:3},{cap:'Overmatig: 3 en ♯5'})]},
-  {h:'Zo werk je',p:'Zoek de grondtoon op een van de drie snaren. Staat hij op de laagste snaar, dan liggen 3 en 5 erboven. Staat hij bovenaan, dan liggen 3 en 5 eronder. Staat hij in het midden, dan ligt de 5 eronder en de 3 erboven. Op andere snaarsets zijn de vormen gelijk, op de verschuiving bij de B-snaar na.',
+  {h:'Zo werk je',p:'Zoek de grondtoon op een van de drie snaren. Staat hij op de laagste snaar, dan liggen 3 en 5 erboven. Staat hij bovenaan, dan liggen 3 en 5 eronder. Staat hij in het midden, dan ligt de 5 eronder en de 3 erboven. Op andere drietallen snaren zijn de vormen gelijk, op de verschuiving bij de B-snaar na.',
    b:()=>[LB('maj',0,{t:'set',i:2})]}],
  [{h:'Een open akkoord is een vorm',p:'Dit is het open C-akkoord zoals je het grijpt: 1, 3 en 5, verdeeld over vijf snaren. De vage stippen zijn dezelfde akkoordtonen die je in deze greep niet speelt. Onthoud waar de grondtonen zitten: bij de C-vorm op de A- en de B-snaar.',
    b:()=>[GB('maj',0,[['C']])]},
@@ -1066,7 +1110,7 @@ const LESSONS=[
    b:()=>[LB('aeo',9,{t:'pos',at:5},{ring:[2,8]})]},
   {h:'Majeur: plus 4 en 7',p:'Bij majeur komen de 4 en de 7 erbij. De 4 ligt één fret boven de 3, de 7 één fret onder de grondtoon.',
    b:()=>[LB('ion',0,{t:'pos',at:5},{ring:[5,11]})]},
-  {h:'Drie noten per snaar',p:'Hetzelfde materiaal, anders verdeeld: drie noten op elke snaar. Er bestaan maar drie grepen per snaar (2+2 frets, 2+1 of 1+2), en gelijke grepen liggen naast elkaar. Het patroon schuift langzaam op naar de brug.',
+  {h:'Drie noten per snaar',p:'Dezelfde noten, anders verdeeld: drie noten op elke snaar. Er bestaan maar drie grepen per snaar (2+2 frets, 2+1 of 1+2), en gelijke grepen liggen naast elkaar. Het patroon schuift langzaam op naar de brug.',
    b:()=>[LB('aeo',9,{t:'nps',i:0})]}],
  [{h:'Drieklank plus septiem',p:'Een septiemakkoord is de drieklank met een 7 of ♭7 erbij. Am7 is 1, ♭3, 5 en ♭7.',
    b:()=>[LB('m7',9,{t:'pos',at:5})]},
@@ -1101,7 +1145,7 @@ const HOW={
  naam:'Zoek het dichtstbijzijnde anker dat je zeker weet: een open snaar, fret 5, 7 of 12, of een noot op de E- of A-snaar. Loop van daaruit. Het lopen verdwijnt vanzelf.',
  vind:'Begin bij de laagste plek en volg de octaafketting: twee snaren hoger en twee frets verder, vanaf de D- en G-snaar drie frets. De open snaren en de frets boven 12 tellen mee.',
  trap:'Zie eerst welke grondtoon het dichtst bij ligt. Herken dan de afstand als vorm. Tel niet vanaf 1 door de ladder.',
- zoek:'Ga langs elke grondtoon in de lens en leg er steeds dezelfde intervalvorm tegenaan. Controleer de B-snaar.',
+ zoek:'Ga langs elke grondtoon in beeld en leg er steeds dezelfde intervalvorm tegenaan. Controleer de B-snaar.',
  bouw:'Bouw in lagen. Eerst bij elke grondtoon de terts en de kwint, daarna de overige noten. Noem de trappen hardop.',
  herken:'Kijk naar de noten rond de grondtoon. Ligt er een noot één fret boven de 1? Is de terts groot of klein? Is de kwint zuiver, verlaagd of verhoogd? Is het een ♭7 of een 7?',
  gnoot:'Zie de fret voor je voordat je speelt, en noem de noot hardop. De microfoon hoort alleen de toon: dezelfde toon op een andere snaar keurt hij ook goed, dus let zelf op de snaar.',
@@ -1122,25 +1166,25 @@ $('lesBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
   if(b.dataset.pl){const [i,k]=b.dataset.pl.split(':').map(Number),bd=LESSONS[lesI][i].b()[k];Au.hush();
     /* gekleurde noten van laag naar hoog; op een hele hals alleen het laagste octaaf, anders duurt het te lang */
     let ms=[...new Set(bd.dots.filter(d=>d.cls!=='ghost').map(d=>OPEN[d.s]+d.f))].sort((a,c)=>a-c);if(ms.length>14)ms=ms.filter(m=>m<=ms[0]+12);Au.seq(ms,.3);return;}
-  if(b.dataset.go)show(b.dataset.go);if(b.dataset.lp!=null)loadPreset(STAGES[lesI].dr[+b.dataset.lp]);if(b.dataset.ln!=null){lesI=+b.dataset.ln;renderLes();}});
+  if(b.dataset.go)show(b.dataset.go);if(b.dataset.lp!=null)return loadPreset(STAGES[lesI].dr[+b.dataset.lp],'les');if(b.dataset.ln!=null){lesI=+b.dataset.ln;renderLes();}});
 
 /* ================= voortgang ================= */
 function renderStat(){const t=dayNo();
   const rows=Object.keys(store.stats).map(k=>{const a=store.stats[k],[d,fid,lt]=k.split('|');if(!DR[d])return'';
     const acc=a.reduce((x,r)=>x+r[0],0)/a.length,tm=a.filter(x=>x[1]>=0),ms=tm.length?tm.reduce((x,r)=>x+r[1],0)/tm.length:null,L=limOf(k),r=store.rev[k],lv=level(k);
-    return`<tr><td>${DR[d].n}</td><td>${fid&&F[fid]?esc(F[fid].n)+(DR[d].nolens||DR[d].fixlens?'':' · '+LENS[lt].toLowerCase()):'–'}</td><td class="n">${a.length}</td><td class="n">${Math.round(acc*100)}%</td><td class="n">${ms==null?'–':(ms/1000).toFixed(1).replace('.',',')+' s'}</td><td class="n">${L/1000} s</td><td>${LVL[lv]}</td><td class="n">${r?(r.due<=t?'vandaag':'over '+(r.due-t)+' d'):'–'}</td></tr>`;}).join('');
-  $('statTable').innerHTML=rows?`<table><thead><tr><th>Oefening</th><th>Materiaal</th><th>Antwoorden</th><th>Goed</th><th>Tijd</th><th>Richttijd</th><th>Niveau</th><th>Komt terug</th></tr></thead><tbody>${rows}</tbody></table>`
+    return`<tr><td>${DR[d].n}</td><td>${fid&&F[fid]?esc(F[fid].n)+(DR[d].nolens||DR[d].fixlens?'':' · '+LENSK[lt]):'–'}</td><td class="n">${a.length}</td><td class="n">${Math.round(acc*100)}%</td><td class="n">${ms==null?'–':(ms/1000).toFixed(1).replace('.',',')+' s'}</td><td class="n">${L/1000} s</td><td>${LVL[lv]}</td><td class="n">${r?(r.due<=t?'vandaag':'over '+(r.due-t)+' d'):'–'}</td></tr>`;}).join('');
+  $('statTable').innerHTML=rows?`<table><thead><tr><th>Oefening</th><th>Patroon</th><th>Antwoorden</th><th>Goed</th><th>Tijd</th><th>Richttijd</th><th>Niveau</th><th>Komt terug</th></tr></thead><tbody>${rows}</tbody></table>`
     :'<p class="muted">Nog niets geoefend. Kies een oefening in het leerpad; je resultaten verschijnen hier.</p>';
   $('statConfirm').innerHTML='';}
 $('statReset').onclick=()=>{$('statConfirm').innerHTML='<span class="small">Alle resultaten op dit apparaat wissen?</span><button class="chip" id="statYes">Ja, wissen</button><button class="chip" id="statNo">Nee</button>';
-  $('statYes').onclick=()=>{store.stats={};store.err={};store.rev={};store.days={};store.last={};save();renderStat();};$('statNo').onclick=()=>{$('statConfirm').innerHTML='';};};
+  $('statYes').onclick=()=>{store.stats={};store.err={};store.rev={};store.days={};store.last={};delete ui.start;saveCfg();renderStat();};$('statNo').onclick=()=>{$('statConfirm').innerHTML='';};};
 
 /* ================= navigatie ================= */
 const VIEWS=['pad','hals','oef','stat'],TABS=['pad','hals','oef','stat','les'];
-function show(v){if(ses&&!ses.go)ses=null;if(run.active)stopRun(false);Mic.stop();Au.stopDrone();if(Au.ctx)Au.hush();
+function show(v){if(ses&&!ses.go)ses=null;if(run.active)stopRun();Mic.stop();Au.stopDrone();if(Au.ctx)Au.hush();
   for(const k of TABS)$('v-'+k).hidden=k!==v;for(const k of VIEWS)$('t-'+k).setAttribute('aria-selected',k===v||(v==='les'&&k==='pad'));
   if(v==='les')renderLes();
-  if(v==='pad')renderPad();if(v==='hals')renderExplore();if(v==='oef'){mode('setup');renderSetup();}if(v==='stat')renderStat();
+  if(v==='pad')renderPad();if(v==='hals')renderExplore();if(v==='oef'){cfgOpen=false;mode('setup');renderSetup();}if(v==='stat')renderStat();
   saveCfg();}
 for(const k of VIEWS)$('t-'+k).onclick=()=>show(k);
 window.__hk={plan,review,isDue,dayNo,streak,score,LIM,level,vlot,LVL,get store(){return store},get ses(){return ses},Au,spell,rn,jamHold,heard,micUI,Mic,grip,GRIP,cagedOrder,LESSONS,HOW,F,getLens,posLos,shapeName,deg,DR,STAGES,run,cfg,ui,NOTE,OPEN};
@@ -1153,9 +1197,9 @@ const TOUR=[
  {v:'pad',a:()=>document.querySelector('#stages .stage'),h:'Het leerpad',p:'Tien stappen, van losse noten tot de hele hals. Open een stap voor de uitleg en de oefeningen die erbij horen. Niets zit op slot: je mag overal beginnen.'},
  {v:'pad',a:()=>$('today'),h:'Vandaag',p:'Elke dag stelt de app een afwisselende mix voor, afgestemd op hoe ver je bent. Tik op een kaart, of start de sessie van tien minuten: die doet ze achter elkaar.'},
  {v:'hals',a:()=>$('exBoard'),h:'De hals',p:'Hier bekijk je elk akkoord en elke ladder in elke toonsoort: over de hele hals, per positie of per snaar. De kleur toont de rol van een noot: grondtoon, terts, kwint of septiem.'},
- {v:'oef',a:()=>$('prEx'),h:'Oefenen',p:'Drie soorten oefeningen: op het scherm, op gehoor (met koptelefoon) en met je gitaar, waarbij de microfoon meeluistert. Kies zelf wat je oefent en hoeveel vragen een ronde heeft.'},
+ {v:'oef',a:()=>$('prEx'),h:'Oefenen',p:'Drie soorten oefeningen: op het scherm, op gehoor (met koptelefoon) en met je gitaar, waarbij de microfoon meeluistert. Tik en je begint. Met het knopje rechts stel je een oefening eerst in.'},
  {v:'stat',a:()=>$('v-stat'),h:'Voortgang',p:'Per oefening zie je een niveau: verkennen, groeiend, stevig of vlot. Er is geen norm die je moet halen. De app gebruikt het niveau alleen om te kiezen wat hij je morgen aanbiedt.'},
- {v:'pad',a:()=>document.querySelector('#stages .stage'),h:'Aan de slag',p:'Begin bij stap I: lees de uitleg en doe de eerste oefening. Tien minuten per dag werkt beter dan een uur per week. Op een telefoon werkt de app het prettigst liggend.',end:'Begin'}
+ {v:'pad',a:()=>$('startQ').hidden?$('startBtn'):$('startQ'),h:'Aan de slag',p:'Geef aan waar je nu staat; dat kun je onderaan het leerpad altijd wijzigen. Tien minuten per dag werkt beter dan een uur per week. Op een telefoon werkt de app het prettigst liggend.',end:'Begin'}
 ];
 let tourI=-1;
 function tourPlace(){if(tourI<0)return;const st=TOUR[tourI],hole=$('tourHole'),card=$('tourCard'),el=st.a&&st.a(),vh=window.innerHeight,vw=window.innerWidth;
