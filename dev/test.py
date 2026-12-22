@@ -36,6 +36,16 @@ DRILLS = """()=>{const h=__hk,bad=[];let n=0;
   for(const q of ['maj','min'])for(let a=0;a<4;a++)for(let k=0;k<40;k++){h.run.fid=q;h.run.lens={t:'set',i:a};h.run.dk=null;const x=h.DR.dicht.make(),D=h.run.dk;n++;
     if(!x.best.length||x.V.some(v=>v.reduce((t,m,i)=>t+Math.abs(m.f-D.cur[i].f),0)<x.min)||x.min>6)bad.push('kortste weg '+q+a+' '+x.min);}
   for(const q of ['maj','min'])for(const sch of h.SCH[q])for(let r=0;r<12;r++)for(let a=0;a<4;a++){n++;if(!h.dkStart(sch.map(([v,k])=>({r:(r+v)%12,q:k})),a).length)bad.push('geen soepele start '+q+r+a);}
+  /* akkoorden in de toonsoort: bekende rijen, alle twaalf toonsoorten, en elke vraag heeft zeven of vier verschillende antwoorden */
+  const rij=(q,k)=>h.toonAkk(q,k).map(c=>c.num+c.n).join(' ');
+  if(rij('maj',0)!=='IC iiDm iiiEm IVF VG viAm vii°Bdim')bad.push('C majeur: '+rij('maj',0));
+  if(rij('maj',7)!=='IG iiAm iiiBm IVC VD viEm vii°F♯dim')bad.push('G majeur: '+rij('maj',7));
+  if(rij('min',9)!=='iAm ii°Bdim IIIC ivDm vEm VIF VIIG')bad.push('A mineur: '+rij('min',9));
+  for(const q of ['maj','min'])for(let r=0;r<12;r++){Object.assign(h.run,{drill:'toon',fid:q,rk:false});h.cfg.root=r;h.run.tk=null;
+    for(let k=0;k<40;k++){const x=h.DR.toon.make(),ls=x.choices.map(c=>c.l);n++;if(new Set(ls).size!==ls.length||x.choices.filter(c=>c.ok).length!==1||![4,7].includes(ls.length)||/undefined/.test(JSON.stringify(x)))bad.push('toonsoort '+q+r);
+      const eigen=h.toonAkk(q,r).map(c=>c.n);if(ls.length===4&&ls.filter(l=>!eigen.includes(l)).join()!==x.choices.find(c=>c.ok).l)bad.push('vreemd akkoord '+q+r+ls);}}
+  h.cfg.root=9;h.run.tk=null;
+  for(const st of h.STAGES)for(const p of st.dr)if(p[1]&&/Metal|Blackmore/.test(st.t+st.why))bad.push('oude tekst '+st.t);
   h.run.dk=null;h.run.ear=null;return{n,bad:bad.slice(0,8)};}"""
 LESSONS = """()=>{const h=__hk,bad=[];let n=0;
   if(h.LESSONS.length!==h.STAGES.length)bad.push('aantal lessen != aantal stappen');

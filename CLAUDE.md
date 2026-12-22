@@ -10,7 +10,7 @@ Live: https://danielderonde52-code.github.io/FretQuest/
 - Bij grotere keuzes (welke oefeningen, welke opzet) eerst kort voorleggen; kleine dingen gewoon doen en melden.
 - Meld na elke wijziging: wat er veranderd is, wat getest is, en wat **niet** getest kon worden (geluid, echte microfoon, echte telefoon).
 - Hij geeft feedback na echt gebruik en draait dingen terug als ze niets toevoegen. Bouw dus klein en omkeerbaar.
-- De app moet deelbaar zijn met anderen: geen verwijzingen naar cursussen of merken (eerder zijn verwijzingen naar "LoG" verwijderd).
+- De app moet deelbaar zijn met anderen: neem geen voorkennis aan ("die ken je al"), noem geen artiesten, en geen verwijzingen naar cursussen of merken (eerder zijn verwijzingen naar "LoG" verwijderd).
 - Stijl: serieus en klassiek met een licht fantasy-accent, niet gimmicky. Donkergroen met goud, letters Marcellus / Marcellus SC / Spectral,
   nootkleuren "Edelmetaal" (grondtoon, terts, kwint, septiem, overige). Fretmarkeringen zijn ronde stippen.
 
@@ -36,7 +36,9 @@ Wie ook een artifact-voorvertoning wil: `python3 dev/artifact.py > bestand.html`
   (McLeod Pitch Method met aanslagdetectie); een gehoorde noot komt binnen via `heard(midi,s,f)`. `run.muteUntil` voorkomt dat de app zijn eigen voorbeeld hoort.
 - **Oefeningen**: object `DR`. Elke oefening heeft `n`, `d`, vlaggen (`free`, `gt` gitaar, `ear` gehoor, `nolens`, `fixlens`, `jam`) en `make()`
   dat een vraag teruggeeft van type `choice`, `tap` of `play`. Ronde: `startRound` → `nextQ` → `finish` → `finishRound`.
-  Huidige oefeningen: naam, vind, trap, zoek, bouw, herken, wissel, dicht (scherm); hoor, hvind (gehoor); hspeel (gehoor + gitaar); gnoot, gtrap, gloop, gwissel, jam (gitaar).
+  Huidige oefeningen: naam, vind, trap, zoek, bouw, herken, wissel, toon, dicht (scherm); hoor, hvind (gehoor); hspeel (gehoor + gitaar); gnoot, gtrap, gloop, gwissel, jam (gitaar).
+- **Akkoorden in de toonsoort** (`toon`): `toonAkk(q,key)` stapelt de zeven akkoorden uit de ladder. Drie soorten vragen (cijfer naar akkoord, akkoord naar cijfer, welk hoort niet). Toonsoort vast per ronde (`run.tk`).
+  In mineur wordt de majeur-V nooit als 'hoort er niet bij' gevraagd: die is in de praktijk heel gewoon.
 - **Dichtstbijzijnde drieklank** (`dicht`, vraagtype `tri`): schema's in `SCH` (alleen majeur- en mineurakkoorden, op verzoek), liggingen uit `triV`, afstand `triD` (som van de verschoven frets).
   Toestand in `run.dk`. Een langere weg telt als goed; de app toont de kortste en gaat daarvandaan verder. Snaren bouwen op met het niveau (`dkNew`): eerst G-B-e.
 - **Leerpad**: `STAGES` (10 stappen, elk met `dr` = lijst van `[oefening, materiaal, lens]`), `LESSONS` (uitleg per stap: `h`, `p`, `b()` = diagrammen),
