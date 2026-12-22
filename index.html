@@ -481,6 +481,8 @@ function save(){try{localStorage.setItem(SK,JSON.stringify(store));}catch(e){}}
 const cfg=Object.assign({root:9,fid:'pmin',lens:{t:'pos',i:0},lay:'all',lab:'deg'},store.cfg||{});
 if(!F[cfg.fid])cfg.fid='pmin';
 const ui=Object.assign({drill:'trap',rk:true,rp:true,hint:true,auto:true,sound:true,gate:40},store.ui||{});
+/* drieklanken staan sinds 22 december 2026 vlak voor de arpeggio's: een eerder gekozen beginpunt schuift mee */
+if(!ui.sv){if(ui.start===4)ui.start=3;else if(ui.start===6)ui.start=5;ui.sv=2;}
 function saveCfg(){store.cfg=cfg;store.ui=ui;save();}
 function rec(k,ok,ms){const a=store.stats[k]||(store.stats[k]=[]);a.push([ok?1:0,Math.round(ms)]);if(a.length>20)a.shift();save();}
 /* Voortgang zonder halen of zakken. Twee losse maten per oefening:
@@ -1008,10 +1010,10 @@ function jamHold(midi,t){const j=run.jam;if(!j||!j.pend)return;
 const STAGES=[
  {t:'Noten en octaven',s:'Elke noot op elke snaar, zonder tellen',why:'Alles hierna hangt aan nootnamen. Het doel is elke noot binnen een seconde. De octaafvormen zijn je kapstok: wie één C weet, weet ze alle zes.',view:['pow','all'],dr:[['naam'],['vind'],['gnoot']]},
  {t:'Intervallen',s:'De vaste afstanden vanaf een grondtoon',why:'Een interval is een vaste afstand op de hals. Wie weet waar de 3, de 5 en de ♭7 liggen ten opzichte van een grondtoon, kan elke vorm zelf bouwen en hoeft hem niet te onthouden. Let op de B-snaar: daar schuift alles één fret op. Begin bij de powerchord, die ken je al.',view:['chr','str'],dr:[['zoek','pow','all'],['trap','chr','str'],['trap','chr','pos'],['gtrap','pow','all'],['hoor','pow','all']]},
- {t:'Drieklanken',s:'Drie noten op drie snaren, in drie liggingen',why:'De drieklank is het skelet onder elk akkoord en elke solo. Majeur is 1 3 5, mineur 1 ♭3 5. Verminderd (1 ♭3 ♭5) en overmatig (1 3 ♯5) veranderen daarna alleen de kwint. Op een set van drie snaren liggen de drie liggingen als een ketting langs de hals.',view:['maj','set'],dr:[['trap','maj','set'],['trap','min','set'],['bouw','maj','set'],['bouw','min','set'],['herken','maj','set'],['dicht','min','set'],['dicht','maj','set'],['gloop','min','set'],['hoor','maj','all'],['hoor','min','all']]},
- {t:'CAGED',s:'Vijf akkoordvormen die de hals verdelen',why:'Vijf akkoordvormen bedekken samen de hele hals. Elke positie hierna hoort bij één van die vormen. Leer per vorm waar de grondtonen liggen en bouw de akkoordtonen eromheen.',view:['maj','pos'],dr:[['bouw','maj','pos'],['bouw','min','pos'],['trap','maj','pos'],['zoek','min','pos'],['gloop','maj','pos'],['hvind','maj','pos'],['wissel','maj','pos']]},
- {t:'Pentatonisch',s:'De drieklank plus twee noten',why:'Mineur pentatonisch is de mineur drieklank plus 4 en ♭7. De vijf boxen liggen elk rond een CAGED-vorm. Je kent de vormen al; leer ze nu als trappen, zodat je weet op welke noot je landt.',view:['pmin','pos'],dr:[['trap','pmin','pos'],['zoek','pmin','pos'],['bouw','pmin','pos'],['trap','pmaj','pos'],['gloop','pmin','pos'],['jam','pmin','pos'],['hoor','pmin','all'],['hvind','pmin','pos'],['hspeel','pmin','pos'],['wissel','pmin','pos'],['gwissel','pmin','pos']]},
+ {t:'CAGED',s:'Vijf akkoordvormen die de hals verdelen',why:'Vijf akkoordvormen bedekken samen de hele hals. Elke positie hierna hoort bij één van die vormen. Een majeur akkoord bestaat uit 1, 3 en 5, een mineur akkoord uit 1, ♭3 en 5. Leer per vorm waar de grondtonen liggen en bouw die akkoordtonen eromheen.',view:['maj','pos'],dr:[['bouw','maj','pos'],['bouw','min','pos'],['trap','maj','pos'],['zoek','min','pos'],['gloop','maj','pos'],['hoor','maj','all'],['hoor','min','all'],['hvind','maj','pos'],['wissel','maj','pos']]},
+ {t:'Pentatonisch',s:'Akkoordtonen plus twee noten',why:'Mineur pentatonisch is het mineur akkoord (1 ♭3 5) plus 4 en ♭7. De vijf boxen liggen elk rond een CAGED-vorm. Je kent de vormen al; leer ze nu als trappen, zodat je weet op welke noot je landt.',view:['pmin','pos'],dr:[['trap','pmin','pos'],['zoek','pmin','pos'],['bouw','pmin','pos'],['trap','pmaj','pos'],['gloop','pmin','pos'],['jam','pmin','pos'],['hoor','pmin','all'],['hvind','pmin','pos'],['hspeel','pmin','pos'],['wissel','pmin','pos'],['gwissel','pmin','pos']]},
  {t:'Majeur en mineur',s:'Pentatonisch plus nog twee noten',why:'De volledige ladder is de pentatonische ladder met twee noten erbij. Eerst in de vijf posities, daarna met drie noten per snaar: dat patroon loopt gelijkmatig en is gemaakt voor snelheid.',view:['aeo','pos'],dr:[['bouw','aeo','pos'],['bouw','ion','pos'],['trap','aeo','pos'],['bouw','aeo','nps'],['gtrap','aeo','pos'],['gloop','aeo','nps'],['hoor','aeo','all'],['hoor','ion','all'],['hvind','aeo','pos'],['hspeel','aeo','pos'],['wissel','aeo','pos']]},
+ {t:'Drieklanken',s:'Drie noten op drie snaren, in drie liggingen',why:'De 1, 3 en 5 ken je uit de CAGED-vormen. Hier maak je ze klein: drie noten op drie snaren naast elkaar, om mee te begeleiden en in een solo op te landen. Verminderd (1 ♭3 ♭5) en overmatig (1 3 ♯5) veranderen daarna alleen de kwint. Op een set van drie snaren liggen de drie liggingen als een ketting langs de hals.',view:['maj','set'],dr:[['trap','maj','set'],['trap','min','set'],['bouw','maj','set'],['bouw','min','set'],['herken','maj','set'],['dicht','min','set'],['dicht','maj','set'],['gloop','min','set'],['hoor','maj','all'],['hoor','min','all']]},
  {t:'Arpeggio’s',s:'Akkoordtonen als landingsplaatsen',why:'Een arpeggio is een akkoord, noot voor noot gespeeld. Het zijn de noten waarop een solo goed landt. Een septiemakkoord is een drieklank met een 7 erbij.',view:['m7','pos'],dr:[['bouw','m7','pos'],['bouw','dom7','pos'],['trap','maj7','pos'],['herken','m7','pos'],['gloop','m7','pos'],['hoor','m7','all'],['hvind','dom7','pos']]},
  {t:'Modi',s:'Dezelfde vormen, één kleurnoot per modus',why:'Een modus is geen nieuwe vorm. Het is de pentatonische ladder die je kent, met twee noten erbij, waarvan er één de klank bepaalt. Dorisch is mineur met een 6, Phrygisch mineur met een ♭2, Mixolydisch majeur met een ♭7. Leer per modus die ene kleurnoot vinden en erop landen.',view:['dor','pos'],dr:[['zoek','dor','pos'],['trap','phr','pos'],['trap','mix','pos'],['herken','dor','pos'],['bouw','dor','pos'],['jam','dor','pos'],['jam','phr','pos'],['hoor','dor','all'],['hoor','phr','all'],['hoor','mix','all']]},
  {t:'Metal-kleuren',s:'Harmonisch mineur en Phrygisch dominant',why:'Harmonisch mineur is mineur met een grote 7. Phrygisch dominant is dezelfde ladder vanaf zijn vijfde trap. Samen geven ze de neoklassieke klank van Blackmore en veel powermetal. Ten opzichte van wat je al kent verschuift telkens één noot.',view:['hmin','pos'],dr:[['bouw','hmin','pos'],['trap','phd','pos'],['herken','hmin','pos'],['gloop','hmin','nps'],['jam','phd','pos'],['hoor','hmin','all'],['hoor','phd','all']]},
@@ -1071,8 +1073,8 @@ function plan(){
   put('Met de gitaar',track(gtNow.some(x=>x.si>=van)?gtNow:gt.filter(x=>x.si>=van||x.si<=front))||best(jam.filter(x=>x.si<=front),x=>dayRand(x.k))||gt[0],'Vijf minuten is genoeg');
   return{prog,cur:front,cards,due:all.filter(x=>isDue(x.k)).map(x=>x.p),uniq:all.map(x=>x.p)};}
 /* waar begin je? Eenmalig gevraagd aan wie nog niets geoefend heeft; daarna onderaan het leerpad te wijzigen */
-const BEGIN=[['Ik begin net','De noten op de hals ken ik nog niet.',0],['Ik vind de meeste noten','Afstanden en trappen zijn nieuw voor mij.',1],['Ik ken intervallen','Ik wil drieklanken en CAGED leren.',2],
-  ['Ik speel pentatonisch','Ik wil weten welke noten ik speel.',4],['Ik ken de ladders','Ik wil verder met arpeggio’s en modi.',6]];
+const BEGIN=[['Ik begin net','De noten op de hals ken ik nog niet.',0],['Ik vind de meeste noten','Afstanden en trappen zijn nieuw voor mij.',1],['Ik ken intervallen','Ik wil CAGED leren.',2],
+  ['Ik speel pentatonisch','Ik wil weten welke noten ik speel.',3],['Ik ken de ladders','Ik wil verder met drieklanken, arpeggio’s en modi.',5]];
 let openSt=null,askStart=false;
 $('startL').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;ui.start=+b.dataset.b;askStart=false;openSt=openGr=null;saveCfg();renderPad();window.scrollTo(0,0);});
 $('startBtn').onclick=()=>{askStart=true;renderPad();window.scrollTo(0,0);};
@@ -1151,6 +1153,34 @@ const LESSONS=[
    b:()=>[{fit:1,lo:3,hi:9,dots:[P(3,5,'1','root'),P(4,4,'♭3','third'),P(4,5,'3','third'),P(4,6,'4'),P(4,8,'5','fifth')],links:[{a:[3,5],b:[4,8]}]}]},
   {h:'Zo werk je van grondtoon naar doel',p:'Tel niet door de ladder. Zie eerst de dichtstbijzijnde grondtoon. Pak dan een anker dat je blind weet: de 5 of het octaaf. Het doel ligt altijd vlak bij een anker: ♭7 is twee frets onder het octaaf, 6 is twee frets boven de 5, 3 en ♭3 liggen vlak onder de 4. Corrigeer als laatste voor de B-snaar.',
    b:()=>[{fit:1,lo:2,hi:8,dots:[P(0,5,'1','root'),P(1,3,'♭3','third'),P(1,4,'3','third'),P(1,5,'4'),P(1,7,'5','fifth'),P(2,4,'6'),P(2,5,'♭7','sev'),P(2,7,'1','root')],links:[{a:[0,5],b:[1,7]},{a:[0,5],b:[2,7]},{a:[2,7],b:[2,5]}]}]}],
+ [{h:'Een open akkoord is een vorm',p:'Dit is het open C-akkoord zoals je het grijpt. Een majeur akkoord bestaat uit drie noten, 1, 3 en 5: samen heet dat een drieklank. Hier zijn ze verdeeld over vijf snaren. De vage stippen zijn dezelfde akkoordtonen die je in deze greep niet speelt. Onthoud waar de grondtonen zitten: bij de C-vorm op de A- en de B-snaar.',
+   b:()=>[GB('maj',0,[['C']])]},
+  {h:'De vijf grepen',p:'De vijf open akkoorden C, A, G, E en D kun je allemaal verschuiven. Je wijsvinger neemt dan de plaats in van de topkam. Hier zijn alle vijf als C-akkoord gegrepen. Je hoeft ze niet allemaal volledig te kunnen spelen; het gaat om het beeld van de vorm en de plek van de grondtonen.',
+   b:()=>cagedOrder('maj',0).map(L=>GB('maj',0,[[L]],{cap:L+'-vorm'}))},
+  {h:'Vijf vormen, één akkoord',p:'Langs de hals liggen de vijf grepen tegen elkaar aan. De volgorde is altijd C, A, G, E, D en begint dan opnieuw. Elke greep begint waar de vorige ophoudt.',
+   b:()=>[GB('maj',0,cagedOrder('maj',0).map(L=>[L]).concat([['C',1]]))]},
+  {h:'Grondtonen zijn de scharnieren',p:'Buurvormen delen een grondtoon. C en A delen die op de A-snaar, A en G die op de G-snaar, G en E die op de E-snaren, E en D die op de D-snaar, D en C die op de B-snaar. Vanaf elke grondtoon kun je dus twee kanten op.',
+   b:()=>[GB('maj',0,cagedOrder('maj',0).map(L=>[L]).concat([['C',1]]),{only:[0]})]},
+  {h:'Mineur werkt hetzelfde',p:'De vijf mineurgrepen liggen op dezelfde plekken, met de ♭3 in plaats van de 3. Hier A mineur. De Em-vorm op fret 5 is de basis van pentatonische box 1.',
+   b:()=>[GB('min',9,cagedOrder('min',9).map(L=>[L]).concat([[cagedOrder('min',9)[0],1]]))]},
+  {h:'Van greep naar positie',p:'In de oefeningen bouw je per positie alle akkoordtonen binnen vijf frets. Dat is de greep, aangevuld met de akkoordtonen die er vlak naast liggen. Zie eerst de greep, vul dan aan.',
+   b:()=>[GB('maj',0,[['E']],{cap:'De greep: E-vorm'}),LB('maj',0,{t:'pos',at:7},{cap:'De positie in de oefening'})]}],
+ [{h:'Begin bij de akkoordtonen',p:'In box 1 van A mineur pentatonisch zit de Em-vorm van A mineur. Zie eerst alleen 1, ♭3 en 5.',
+   b:()=>[LB('pmin',9,{t:'pos',at:5},{only:[0,3,7]})]},
+  {h:'Plus twee noten: 4 en ♭7',p:'De pentatonische ladder is de drieklank met de 4 en de ♭7 erbij. Op elke snaar liggen precies twee noten. Weet je welke van de twee de akkoordtoon is, dan weet je waar je kunt landen.',
+   b:()=>[LB('pmin',9,{t:'pos',at:5})]},
+  {h:'Vijf boxen aan elkaar',p:'Elke box deelt zijn rand met de volgende: de rechterkant van box 1 is de linkerkant van box 2. Samen bedekken ze de hele hals. De grondtonen zijn je oriëntatiepunten.',
+   b:()=>[LB('pmin',9,{t:'all'})]},
+  {h:'Majeur pentatonisch: zelfde vorm, andere grondtoon',p:'C majeur pentatonisch heeft precies dezelfde noten als A mineur pentatonisch. Alleen de thuisbasis verschuift: de ♭3 van A wordt de 1 van C. Je hoeft geen nieuwe box te leren, wel de trappen opnieuw te zien.',
+   b:()=>[LB('pmaj',0,{t:'pos',at:5})]},
+  {h:'De bluesladder: plus de ♭5',p:'Voeg aan mineur pentatonisch één noot toe: de ♭5, tussen de 4 en de 5 in. Het is een doorgangsnoot. Je speelt eroverheen op weg naar de 4 of de 5 en blijft er niet op staan.',
+   b:()=>[LB('blues',9,{t:'pos',at:5},{ring:[6]})]}],
+ [{h:'Mineur: plus 2 en ♭6',p:'De volledige mineurladder is de pentatonische box met twee noten erbij. Beide liggen één fret naast een noot die je al kent: de 2 vlak onder de ♭3, de ♭6 vlak boven de 5.',
+   b:()=>[LB('aeo',9,{t:'pos',at:5},{ring:[2,8]})]},
+  {h:'Majeur: plus 4 en 7',p:'Bij majeur komen de 4 en de 7 erbij. De 4 ligt één fret boven de 3, de 7 één fret onder de grondtoon.',
+   b:()=>[LB('ion',0,{t:'pos',at:5},{ring:[5,11]})]},
+  {h:'Drie noten per snaar',p:'Dezelfde noten, anders verdeeld: drie noten op elke snaar. Er bestaan maar drie grepen per snaar (2+2 frets, 2+1 of 1+2), en gelijke grepen liggen naast elkaar. Het patroon schuift langzaam op naar de brug.',
+   b:()=>[LB('aeo',9,{t:'nps',i:0})]}],
  [{h:'Drie noten: 1, 3 en 5',p:'Een majeur drieklank is de grondtoon met de 3 en de 5 erboven. Op drie naast elkaar liggende snaren past hij onder drie vingers. Hier C majeur op de snaren G, B en e.',
    b:()=>[{fit:1,lo:2,hi:6,dots:[P(3,5,'1','root'),P(4,5,'3','third'),P(5,3,'5','fifth')]}]},
   {h:'Drie liggingen langs de hals',p:'Zet een andere noot onderaan en je krijgt de volgende ligging. De drie liggingen volgen elkaar op langs de hals en beginnen na 12 frets opnieuw. De plaats van de grondtoon vertelt welke ligging het is: onderaan, bovenaan of in het midden.',
@@ -1167,34 +1197,6 @@ const LESSONS=[
    b:()=>[LB('maj',0,{t:'set',i:2})]},
   {h:'Van akkoord naar akkoord: de kortste weg',p:'Een akkoordenschema is een rijtje akkoorden dat rondloopt, bijvoorbeeld Am – F – C – G. Je hoeft daarvoor niet over de hals te springen: elk akkoord heeft vlak bij je hand een ligging. Noten die twee akkoorden delen, blijven liggen. De rest schuift een of twee frets op dezelfde snaar. Van Am naar F verschuift maar één noot. De app telt alle frets bij elkaar op; de ligging met de kleinste som is de dichtstbijzijnde.',
    b:()=>triPad([[9,'min','Am'],[5,'maj','F'],[0,'maj','C'],[7,'maj','G']],3,5)}],
- [{h:'Een open akkoord is een vorm',p:'Dit is het open C-akkoord zoals je het grijpt: 1, 3 en 5, verdeeld over vijf snaren. De vage stippen zijn dezelfde akkoordtonen die je in deze greep niet speelt. Onthoud waar de grondtonen zitten: bij de C-vorm op de A- en de B-snaar.',
-   b:()=>[GB('maj',0,[['C']])]},
-  {h:'De vijf grepen',p:'De vijf open akkoorden C, A, G, E en D kun je allemaal verschuiven. Je wijsvinger neemt dan de plaats in van de topkam. Hier zijn alle vijf als C-akkoord gegrepen. Je hoeft ze niet allemaal volledig te kunnen spelen; het gaat om het beeld van de vorm en de plek van de grondtonen.',
-   b:()=>cagedOrder('maj',0).map(L=>GB('maj',0,[[L]],{cap:L+'-vorm'}))},
-  {h:'Vijf vormen, één akkoord',p:'Langs de hals liggen de vijf grepen tegen elkaar aan. De volgorde is altijd C, A, G, E, D en begint dan opnieuw. Elke greep begint waar de vorige ophoudt.',
-   b:()=>[GB('maj',0,cagedOrder('maj',0).map(L=>[L]).concat([['C',1]]))]},
-  {h:'Grondtonen zijn de scharnieren',p:'Buurvormen delen een grondtoon. C en A delen die op de A-snaar, A en G die op de G-snaar, G en E die op de E-snaren, E en D die op de D-snaar, D en C die op de B-snaar. Vanaf elke grondtoon kun je dus twee kanten op.',
-   b:()=>[GB('maj',0,cagedOrder('maj',0).map(L=>[L]).concat([['C',1]]),{only:[0]})]},
-  {h:'Mineur werkt hetzelfde',p:'De vijf mineurgrepen liggen op dezelfde plekken, met de ♭3 in plaats van de 3. Hier A mineur. De Em-vorm op fret 5 is de basis van pentatonische box 1.',
-   b:()=>[GB('min',9,cagedOrder('min',9).map(L=>[L]).concat([[cagedOrder('min',9)[0],1]]))]},
-  {h:'Van greep naar positie',p:'In de oefeningen bouw je per positie alle akkoordtonen binnen vijf frets. Dat is de greep, aangevuld met de akkoordtonen die er vlak naast liggen. Zie eerst de greep, vul dan aan.',
-   b:()=>[GB('maj',0,[['E']],{cap:'De greep: E-vorm'}),LB('maj',0,{t:'pos',at:7},{cap:'De positie in de oefening'})]}],
- [{h:'Begin bij de drieklank',p:'In box 1 van A mineur pentatonisch zit de Em-vorm van A mineur. Zie eerst alleen 1, ♭3 en 5.',
-   b:()=>[LB('pmin',9,{t:'pos',at:5},{only:[0,3,7]})]},
-  {h:'Plus twee noten: 4 en ♭7',p:'De pentatonische ladder is de drieklank met de 4 en de ♭7 erbij. Op elke snaar liggen precies twee noten. Weet je welke van de twee de akkoordtoon is, dan weet je waar je kunt landen.',
-   b:()=>[LB('pmin',9,{t:'pos',at:5})]},
-  {h:'Vijf boxen aan elkaar',p:'Elke box deelt zijn rand met de volgende: de rechterkant van box 1 is de linkerkant van box 2. Samen bedekken ze de hele hals. De grondtonen zijn je oriëntatiepunten.',
-   b:()=>[LB('pmin',9,{t:'all'})]},
-  {h:'Majeur pentatonisch: zelfde vorm, andere grondtoon',p:'C majeur pentatonisch heeft precies dezelfde noten als A mineur pentatonisch. Alleen de thuisbasis verschuift: de ♭3 van A wordt de 1 van C. Je hoeft geen nieuwe box te leren, wel de trappen opnieuw te zien.',
-   b:()=>[LB('pmaj',0,{t:'pos',at:5})]},
-  {h:'De bluesladder: plus de ♭5',p:'Voeg aan mineur pentatonisch één noot toe: de ♭5, tussen de 4 en de 5 in. Het is een doorgangsnoot. Je speelt eroverheen op weg naar de 4 of de 5 en blijft er niet op staan.',
-   b:()=>[LB('blues',9,{t:'pos',at:5},{ring:[6]})]}],
- [{h:'Mineur: plus 2 en ♭6',p:'De volledige mineurladder is de pentatonische box met twee noten erbij. Beide liggen één fret naast een noot die je al kent: de 2 vlak onder de ♭3, de ♭6 vlak boven de 5.',
-   b:()=>[LB('aeo',9,{t:'pos',at:5},{ring:[2,8]})]},
-  {h:'Majeur: plus 4 en 7',p:'Bij majeur komen de 4 en de 7 erbij. De 4 ligt één fret boven de 3, de 7 één fret onder de grondtoon.',
-   b:()=>[LB('ion',0,{t:'pos',at:5},{ring:[5,11]})]},
-  {h:'Drie noten per snaar',p:'Dezelfde noten, anders verdeeld: drie noten op elke snaar. Er bestaan maar drie grepen per snaar (2+2 frets, 2+1 of 1+2), en gelijke grepen liggen naast elkaar. Het patroon schuift langzaam op naar de brug.',
-   b:()=>[LB('aeo',9,{t:'nps',i:0})]}],
  [{h:'Drieklank plus septiem',p:'Een septiemakkoord is de drieklank met een 7 of ♭7 erbij. Am7 is 1, ♭3, 5 en ♭7.',
    b:()=>[LB('m7',9,{t:'pos',at:5})]},
   {h:'Het arpeggio zit al in de box',p:'Mineur pentatonisch is het m7-arpeggio plus de 4. Laat de 4 weg en je speelt alleen akkoordtonen.',

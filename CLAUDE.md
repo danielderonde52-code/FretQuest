@@ -41,6 +41,7 @@ Wie ook een artifact-voorvertoning wil: `python3 dev/artifact.py > bestand.html`
   Toestand in `run.dk`. Een langere weg telt als goed; de app toont de kortste en gaat daarvandaan verder. Snaren bouwen op met het niveau (`dkNew`): eerst G-B-e.
 - **Leerpad**: `STAGES` (10 stappen, elk met `dr` = lijst van `[oefening, materiaal, lens]`), `LESSONS` (uitleg per stap: `h`, `p`, `b()` = diagrammen),
   `HOW` (denkstap per oefening). **Regel:** alles wat een oefening kan vragen, moet in de uitleg van die stap staan. "Welke is dit?" kiest uit de hele groep van het materiaal.
+  Volgorde (keuze van Daniël, 22 december 2026): Drieklanken staat als stap VI vlak voor Arpeggio's; de 1-3-5 zelf wordt al bij CAGED uitgelegd. Hoofdstukken in `theorie.html` volgen dezelfde volgorde.
 - **Starten**: een tik op een oefening (leerpad, uitleg of Oefenen) begint meteen: `loadPreset` → `startRound`. `back`/`goBack` brengen je na Stoppen terug naar waar je vandaan kwam.
   Tab Oefenen heeft twee schermen: `#prList` (lijst) en `#prCfg` (instellingen van één oefening, `openCfg()`, Start bovenaan).
 - **Een stap in het leerpad** (`stageBody`): eerst de soort kiezen (Op scherm / Op gehoor / Met gitaar, `SOORT`), dan verschijnen de oefeningen.

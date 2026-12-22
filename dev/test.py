@@ -93,7 +93,7 @@ async def main():
             ctx = await b.new_context(viewport={'width': w, 'height': h}); pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.goto(URL); await pg.wait_for_timeout(300); await pg.click('#tourSkip'); bad = []
             if not await pg.is_visible('#startQ'): bad.append('geen beginvraag')
-            for st in [0, 1, 2, 4, 6]:
+            for st in [0, 1, 2, 3, 5]:
                 await pg.click('#startBtn'); await pg.click(f"#startL [data-b='{st}']")
                 r = await pg.evaluate("()=>({cur:__hk.plan().cur,open:[...document.querySelectorAll('#stages details')].findIndex(d=>d.open),sub:__hk.plan().cards[0][2],n:__hk.plan().cards.length})")
                 if r['cur'] != st or r['open'] != st or r['n'] < 3 or await pg.is_visible('#startQ'): bad.append(f'beginpunt {st}: {r}')
@@ -102,14 +102,14 @@ async def main():
                   for(const k of [...d.querySelectorAll('[data-gr]')].map(b=>b.dataset.gr)){d.querySelector(`[data-gr=${k}]`).click();d.querySelectorAll('.exrow').forEach(b=>js.add(b.dataset.p));}
                   const w=document.documentElement.scrollWidth<=innerWidth;d.querySelector('[data-gr][aria-expanded=true]').click();d.open=false;return{n,all:js.size===__hk.STAGES[i].dr.length,w};}""", i)
                 if r['n'] > 5 or not r['all'] or not r['w']: bad.append(f'stap {i + 1}: {r}')
-            await pg.click('#stages details:nth-child(3) summary'); await pg.click("#stages [data-gi='2'][data-gr='s']")
+            await pg.click('#stages details:nth-child(6) summary'); await pg.click("#stages [data-gi='5'][data-gr='s']")
             await pg.wait_for_timeout(700)
             if not await pg.evaluate("()=>{const r=document.querySelector('.exrow').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}"): bad.append('opengeklapte lijst buiten beeld')
-            chip = pg.locator("#stages .exrow[data-st='2'][data-p='1']"); await chip.click()
+            chip = pg.locator("#stages .exrow[data-st='5'][data-p='1']"); await chip.click()
             if not await pg.is_visible('#prRun') or await pg.evaluate("()=>__hk.run.fid+__hk.run.lens.t+scrollY") != 'minset0': bad.append('tik begint niet meteen')
             await pg.click('#prStop')
             if not await chip.is_visible(): bad.append('stoppen brengt niet terug naar de stap')
-            await pg.click("#stages [data-les='2']"); await pg.click("[data-lp='0']"); await pg.click('#prStop')
+            await pg.click("#stages [data-les='5']"); await pg.click("[data-lp='0']"); await pg.click('#prStop')
             if not await pg.is_visible('#lesBody'): bad.append('stoppen brengt niet terug naar de uitleg')
             await pg.click('#t-oef')
             for d in await pg.evaluate("()=>Object.keys(__hk.DR)"):
