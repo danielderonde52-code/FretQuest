@@ -28,7 +28,15 @@ DRILLS = """()=>{const h=__hk,bad=[];let n=0;
         if(q.type==='choice'&&q.choices.filter(c=>c.ok).length!==1)bad.push(d+' '+fid+' niet precies een goed antwoord');
         if(q.type==='tap'&&!q.targets.length)bad.push(d+' '+fid+' '+t+' geen doelen');
         if(q.type==='play'&&!q.seq.length)bad.push(d+' '+fid+' '+t+' lege reeks');}}}
-  h.run.ear=null;return{n,bad:bad.slice(0,8)};}"""
+  /* dichtstbijzijnde drieklank: alleen diatonische majeur- en mineurakkoorden, elke ligging klopt, de kortste weg is echt de kortste */
+  for(const q of ['maj','min'])for(const sch of h.SCH[q])for(const [v,k] of sch)for(const iv of h.F[k].iv)if(!h.F[q==='maj'?'ion':'aeo'].iv.includes((v+iv)%12))bad.push('schema buiten de toonsoort '+q+v+k);
+  for(const q of ['maj','min'])for(let r=0;r<12;r++)for(let a=0;a<4;a++){const V=h.triV(r,q,a);if(V.length<3)bad.push('te weinig liggingen '+q+r+a);
+    for(const v of V){n++;if(v.some((x,i)=>x.s!==a+i)||v.map(x=>((h.OPEN[x.s]+x.f-r)%12+12)%12).sort((x,y)=>x-y).join()!==h.F[q].iv.join())bad.push('ligging '+q+r+a);}}
+  Object.assign(h.run,{drill:'dicht',rk:true,rp:false,hint:true,dk:null});
+  for(const q of ['maj','min'])for(let a=0;a<4;a++)for(let k=0;k<40;k++){h.run.fid=q;h.run.lens={t:'set',i:a};h.run.dk=null;const x=h.DR.dicht.make(),D=h.run.dk;n++;
+    if(!x.best.length||x.V.some(v=>v.reduce((t,m,i)=>t+Math.abs(m.f-D.cur[i].f),0)<x.min)||x.min>6)bad.push('kortste weg '+q+a+' '+x.min);}
+  for(const q of ['maj','min'])for(const sch of h.SCH[q])for(let r=0;r<12;r++)for(let a=0;a<4;a++){n++;if(!h.dkStart(sch.map(([v,k])=>({r:(r+v)%12,q:k})),a).length)bad.push('geen soepele start '+q+r+a);}
+  h.run.dk=null;h.run.ear=null;return{n,bad:bad.slice(0,8)};}"""
 LESSONS = """()=>{const h=__hk,bad=[];let n=0;
   if(h.LESSONS.length!==h.STAGES.length)bad.push('aantal lessen != aantal stappen');
   h.LESSONS.forEach((L,i)=>L.forEach((x,j)=>{let bs;try{bs=x.b();}catch(e){bad.push('les '+i+'.'+j+': '+e.message);return;}
@@ -37,6 +45,7 @@ LESSONS = """()=>{const h=__hk,bad=[];let n=0;
   return{n,bad:bad.slice(0,8)};}"""
 ANSWER = """async()=>{const r=__hk.run,q=r.q;await new Promise(z=>setTimeout(z,470));
   if(q.type==='choice')document.querySelectorAll('#prChoices .choice')[q.choices.findIndex(c=>c.ok)].click();
+  else if(q.type==='tri')for(const t of q.best[0])document.querySelector(`#prBoard .tap[data-s='${t.s}'][data-f='${t.f}']`).dispatchEvent(new MouseEvent('click',{bubbles:true}));
   else if(q.type==='tap')for(const t of q.targets)document.querySelector(`#prBoard .tap[data-s='${t.s}'][data-f='${t.f}']`).dispatchEvent(new MouseEvent('click',{bubbles:true}));
   else{r.muteUntil=0;for(const t of q.seq.slice())__hk.heard(t.midi,t.s,t.f);}
   await new Promise(z=>setTimeout(z,40));
@@ -109,6 +118,11 @@ async def main():
                 await pg.click('#prStart')
                 if not await pg.is_visible('#prRun'): bad.append('start niet: ' + d)
                 await pg.click('#prStop')
+            # dichtstbijzijnde drieklank: een omweg is goed, met uitleg; de volgende vraag vertrekt vanaf de kortste weg
+            r = await pg.evaluate("""async()=>{const h=__hk;h.ui.auto=true;document.querySelector('[data-ex=dicht]').click();const q=h.run.q,v=q.V.find(w=>!q.best.includes(w));await new Promise(z=>setTimeout(z,470));
+              for(const t of v)document.querySelector(`#prBoard .tap[data-s='${t.s}'][data-f='${t.f}']`).dispatchEvent(new MouseEvent('click',{bubbles:true}));
+              const o={ok:h.run.res[0]&&h.run.res[0].ok,fb:prFb.textContent,next:!prNext.hidden,cur:q.best.includes(h.run.dk.cur)};prStop.click();return o;}""")
+            if not (r['ok'] and r['next'] and r['cur'] and 'dichterbij' in r['fb']): bad.append(f'omweg: {r}')
             await pg.reload(); await pg.wait_for_timeout(300)
             if await pg.is_visible('#startQ'): bad.append('beginvraag komt terug')
             check(f'bediening {w}x{h}', not bad, bad); await ctx.close()

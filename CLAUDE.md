@@ -36,7 +36,9 @@ Wie ook een artifact-voorvertoning wil: `python3 dev/artifact.py > bestand.html`
   (McLeod Pitch Method met aanslagdetectie); een gehoorde noot komt binnen via `heard(midi,s,f)`. `run.muteUntil` voorkomt dat de app zijn eigen voorbeeld hoort.
 - **Oefeningen**: object `DR`. Elke oefening heeft `n`, `d`, vlaggen (`free`, `gt` gitaar, `ear` gehoor, `nolens`, `fixlens`, `jam`) en `make()`
   dat een vraag teruggeeft van type `choice`, `tap` of `play`. Ronde: `startRound` → `nextQ` → `finish` → `finishRound`.
-  Huidige oefeningen: naam, vind, trap, zoek, bouw, herken, wissel (scherm); hoor, hvind (gehoor); hspeel (gehoor + gitaar); gnoot, gtrap, gloop, gwissel, jam (gitaar).
+  Huidige oefeningen: naam, vind, trap, zoek, bouw, herken, wissel, dicht (scherm); hoor, hvind (gehoor); hspeel (gehoor + gitaar); gnoot, gtrap, gloop, gwissel, jam (gitaar).
+- **Dichtstbijzijnde drieklank** (`dicht`, vraagtype `tri`): schema's in `SCH` (alleen majeur- en mineurakkoorden, op verzoek), liggingen uit `triV`, afstand `triD` (som van de verschoven frets).
+  Toestand in `run.dk`. Een langere weg telt als goed; de app toont de kortste en gaat daarvandaan verder. Snaren bouwen op met het niveau (`dkNew`): eerst G-B-e.
 - **Leerpad**: `STAGES` (10 stappen, elk met `dr` = lijst van `[oefening, materiaal, lens]`), `LESSONS` (uitleg per stap: `h`, `p`, `b()` = diagrammen),
   `HOW` (denkstap per oefening). **Regel:** alles wat een oefening kan vragen, moet in de uitleg van die stap staan. "Welke is dit?" kiest uit de hele groep van het materiaal.
 - **Starten**: een tik op een oefening (leerpad, uitleg of Oefenen) begint meteen: `loadPreset` → `startRound`. `back`/`goBack` brengen je na Stoppen terug naar waar je vandaan kwam.
@@ -70,7 +72,8 @@ Hoe het klinkt, hoe de microfoon zich gedraagt met een echte gitaar (lage E, de 
 hoe het er op de echte telefoon uitziet, en of de Google-lettertypen laden (in de testomgeving geblokkeerd). Vraag Daniël daarnaar.
 
 ## Plan richting publicatie (besproken 22 december 2026)
-1. Bediening: gedaan. 2. Oefening "Dichtstbijzijnde drieklank" over een akkoordenschema: voorgesteld, nog niet gebouwd.
+1. Bediening: gedaan. 2. Oefening "Dichtstbijzijnde drieklank": schermversie gebouwd; versie met gitaar over een doorspelend schema pas als deze bevalt.
+   Daarna eerst twee of drie andere gitaristen laten proberen, vóór de vertaling.
 3. Verkoopklaar: Engelse versie, back-up van voortgang, gratis deel en betaald deel: voorgesteld, nog niet besloten.
 
 ## Open ideeën (geen van alle toegezegd)
