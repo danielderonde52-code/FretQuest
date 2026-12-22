@@ -41,6 +41,8 @@ Wie ook een artifact-voorvertoning wil: `python3 dev/artifact.py > bestand.html`
   `HOW` (denkstap per oefening). **Regel:** alles wat een oefening kan vragen, moet in de uitleg van die stap staan. "Welke is dit?" kiest uit de hele groep van het materiaal.
 - **Starten**: een tik op een oefening (leerpad, uitleg of Oefenen) begint meteen: `loadPreset` → `startRound`. `back`/`goBack` brengen je na Stoppen terug naar waar je vandaan kwam.
   Tab Oefenen heeft twee schermen: `#prList` (lijst) en `#prCfg` (instellingen van één oefening, `openCfg()`, Start bovenaan).
+- **Een stap in het leerpad** (`stageBody`): één "Volgende oefening" (`stageNext`), en de rest achter Op scherm / Op gehoor / Met gitaar (`SOORT`, dicht tot je tikt).
+  Bewust zo: Daniël vond een lijst van 11 oefeningen tegelijk overweldigend.
 - **Beginpunt**: `BEGIN` + `ui.start` (index van de stap). Alleen gevraagd aan wie nog niets geoefend heeft; `plan()` stelt nieuwe stof voor vanaf die stap.
 - **Woorden in beeld**: "patroon" en "waar op de hals", niet "materiaal" en "lens" (die blijven alleen in de code). "Zo pak je het aan" in plaats van "Denkstap".
 - **Voortgang** (localStorage-sleutel `halskaart.v1`, niet hernoemen): per oefening de laatste 20 antwoorden `[ok,ms]`; `ms=-1` is niet geklokt.
