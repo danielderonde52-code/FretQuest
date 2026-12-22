@@ -161,6 +161,8 @@ details.how summary{cursor:pointer;font-family:var(--f-d);font-weight:600;font-s
 .exrow small{color:var(--muted);font-size:.82rem;display:block}
 .exrow .m{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--muted);display:block}
 .exrow .m.d{outline:1.5px solid var(--accent);outline-offset:2px}
+.sesbar #dayBtn{margin-left:auto}
+.sesbar.dicht>:not(#dayBtn){display:none}
 .start0{border:1px solid var(--accent);border-radius:3px;padding:12px 14px;display:grid;gap:10px;background:var(--surface)}
 .start0 h3{font-size:1.15rem}
 .stlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
@@ -304,8 +306,8 @@ html.pl #tourCard .btn{min-height:34px;padding:4px 14px;font-size:.9rem}
   <main>
     <section id="v-pad">
       <div class="start0" id="startQ" hidden><div><h3>Waar sta je nu?</h3><p class="muted small">Kies wat het best past. De app begint daar; alles blijft gewoon open.</p></div><div class="stlist" id="startL"></div></div>
-      <div class="sesbar"><button class="btn" id="sesStart">Start sessie van 10 minuten</button><label class="tog"><input type="checkbox" id="sesGt"> Met gitaar</label><span class="muted small" id="sesInfo"></span></div>
-      <div><span class="lbl">Vandaag</span><p class="muted small">Een afwisselende mix, afgestemd op waar je staat. De sessie doet ze achter elkaar; los kiezen kan ook. Wat je gedaan hebt, maakt plaats voor iets anders.</p></div>
+      <div class="sesbar" id="sesbar"><button class="btn" id="sesStart">Start sessie van 10 minuten</button><label class="tog"><input type="checkbox" id="sesGt"> Met gitaar</label><span class="muted small" id="sesInfo"></span><button class="chip" id="dayBtn" aria-expanded="true">Verbergen</button></div>
+      <div id="dayHead"><span class="lbl">Vandaag</span><p class="muted small">Een afwisselende mix, afgestemd op waar je staat. De sessie doet ze achter elkaar; los kiezen kan ook. Wat je gedaan hebt, maakt plaats voor iets anders.</p></div>
       <div class="today" id="today"></div>
       <div><span class="lbl">Het pad</span><p class="muted small">Elke stap bouwt op de vorige, maar alles staat open: kies gerust zelf. De app houdt per oefening bij hoe stevig hij zit en stelt daar elke dag een andere mix op af.</p><div class="lvkey" style="margin-top:6px"><span><i></i>nieuw</span><span><i style="background:conic-gradient(var(--accent) 25%,transparent 0)"></i>verkennen</span><span><i style="background:conic-gradient(var(--accent) 50%,transparent 0)"></i>groeiend</span><span><i style="background:conic-gradient(var(--accent) 75%,transparent 0)"></i>stevig</span><span><i style="background:var(--ok)"></i>vlot</span></div><p id="manLink" hidden style="margin-top:8px"><a class="btn ghost" href="theorie.html" style="display:inline-flex;align-items:center;text-decoration:none">Theoriehandleiding</a></p></div>
       <div class="stages" id="stages"></div>
@@ -1099,7 +1101,10 @@ const BEGIN=[['Ik begin net','De noten op de hals ken ik nog niet.',0],['Ik vind
 let openSt=null,askStart=false;
 $('startL').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;ui.start=+b.dataset.b;askStart=false;openSt=openGr=null;saveCfg();renderPad();window.scrollTo(0,0);});
 $('startBtn').onclick=()=>{askStart=true;renderPad();window.scrollTo(0,0);};
-function renderPad(){
+/* het voorstel van vandaag (sessie en kaarten) kan weg; de app onthoudt dat tot je het weer aanzet */
+$('dayBtn').onclick=()=>{ui.noDay=!ui.noDay;saveCfg();dayUI();};
+function dayUI(){const w=!!ui.noDay,b=$('dayBtn');$('sesbar').classList.toggle('dicht',w);$('dayHead').hidden=$('today').hidden=w;b.textContent=w?'Voorstel van vandaag tonen':'Verbergen';b.setAttribute('aria-expanded',!w);b.setAttribute('aria-label',w?'Voorstel van vandaag tonen':'Voorstel van vandaag verbergen');}
+function renderPad(){dayUI();
   $('startQ').hidden=!(askStart||(ui.start==null&&!Object.keys(store.stats).length));
   $('startL').innerHTML=BEGIN.map(b=>`<button class="tcard" data-b="${b[2]}"><b>${b[0]}</b><span class="muted small">${b[1]} Je begint bij stap ${ROMAN[b[2]]}.</span></button>`).join('');
   const {prog,cur,cards,due}=plan();
@@ -1310,7 +1315,7 @@ show('pad');
 const TOUR=[
  {h:'Welkom bij FretQuest',p:'FretQuest leert je de hals van je gitaar zien als één kaart: noten, intervallen, drieklanken, ladders en modi, stap voor stap. Deze rondleiding duurt een minuut.'},
  {v:'pad',a:()=>document.querySelector('#stages .stage'),h:'Het leerpad',p:'Tien stappen, van losse noten tot de hele hals. Open een stap voor de uitleg en de oefeningen die erbij horen. Niets zit op slot: je mag overal beginnen.'},
- {v:'pad',a:()=>$('today'),h:'Vandaag',p:'Elke dag stelt de app een afwisselende mix voor, afgestemd op hoe ver je bent. Tik op een kaart, of start de sessie van tien minuten: die doet ze achter elkaar.'},
+ {v:'pad',a:()=>ui.noDay?$('dayBtn'):$('today'),h:'Vandaag',p:'Elke dag stelt de app een afwisselende mix voor, afgestemd op hoe ver je bent. Tik op een kaart, of start de sessie van tien minuten: die doet ze achter elkaar. Kies je liever zelf, verberg dit dan met het knopje rechtsboven.'},
  {v:'hals',a:()=>$('exBoard'),h:'De hals',p:'Hier bekijk je elk akkoord en elke ladder in elke toonsoort: over de hele hals, per positie of per snaar. De kleur toont de rol van een noot: grondtoon, terts, kwint of septiem.'},
  {v:'oef',a:()=>$('prEx'),h:'Oefenen',p:'Drie soorten oefeningen: op het scherm, op gehoor (met koptelefoon) en met je gitaar, waarbij de microfoon meeluistert. Tik en je begint. Met het knopje rechts stel je een oefening eerst in.'},
  {v:'stat',a:()=>$('v-stat'),h:'Voortgang',p:'Per oefening zie je een niveau: verkennen, groeiend, stevig of vlot. Er is geen norm die je moet halen. De app gebruikt het niveau alleen om te kiezen wat hij je morgen aanbiedt.'},

@@ -50,6 +50,7 @@ Wie ook een artifact-voorvertoning wil: `python3 dev/artifact.py > bestand.html`
   Bewust zo: Daniël vond een lijst van 11 oefeningen tegelijk overweldigend.
   Geen suggestie in een stap: wie een stap opent, wil zelf kiezen. Voorstellen horen bij Vandaag.
 - **Beginpunt**: `BEGIN` + `ui.start` (index van de stap). Alleen gevraagd aan wie nog niets geoefend heeft; `plan()` stelt nieuwe stof voor vanaf die stap.
+- **Voorstel van vandaag** (sessie + kaarten) is te verbergen met `#dayBtn`; `ui.noDay` onthoudt dat. Het knopje zelf blijft altijd bovenaan staan.
 - **Woorden in beeld**: "patroon" en "waar op de hals", niet "materiaal" en "lens" (die blijven alleen in de code). "Zo pak je het aan" in plaats van "Denkstap".
 - **Voortgang** (localStorage-sleutel `halskaart.v1`, niet hernoemen): per oefening de laatste 20 antwoorden `[ok,ms]`; `ms=-1` is niet geklokt.
   Niveaus `LVL` = Nieuw, Verkennen, Groeiend, Stevig, Vlot (`level(k)`), richttijden in `LIM`, spaced repetition in `review`/`isDue`.

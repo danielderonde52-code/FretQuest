@@ -112,7 +112,16 @@ async def main():
                   for(const k of [...d.querySelectorAll('[data-gr]')].map(b=>b.dataset.gr)){d.querySelector(`[data-gr=${k}]`).click();d.querySelectorAll('.exrow').forEach(b=>js.add(b.dataset.p));}
                   const w=document.documentElement.scrollWidth<=innerWidth;d.querySelector('[data-gr][aria-expanded=true]').click();d.open=false;return{n,all:js.size===__hk.STAGES[i].dr.length,w};}""", i)
                 if r['n'] > 5 or not r['all'] or not r['w']: bad.append(f'stap {i + 1}: {r}')
-            await pg.click('#stages details:nth-child(6) summary'); await pg.click("#stages [data-gi='5'][data-gr='s']")
+            # voorstel van vandaag verbergen: blijft weg na herladen, het knopje blijft in beeld
+            await pg.wait_for_timeout(800)   # het meeschuiven van de vorige stap laten uitlopen
+            await pg.evaluate("scrollTo({top:0,behavior:'instant'})")
+            zicht = """()=>{const v=id=>document.getElementById(id).getBoundingClientRect().height>0,r=dayBtn.getBoundingClientRect();return [v('sesStart'),v('today'),r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth].join()}"""
+            for stap, verwacht in [('begin', 'true,true,true'), ('weg', 'false,false,true'), ('herladen', 'false,false,true'), ('terug', 'true,true,true')]:
+                if stap in ('weg', 'terug'): await pg.click('#dayBtn')
+                if stap == 'herladen': await pg.reload(); await pg.wait_for_timeout(300)
+                r = await pg.evaluate(zicht)
+                if r != verwacht: bad.append(f'voorstel {stap}: {r} scroll {await pg.evaluate("scrollY")}')
+            await pg.evaluate("()=>{document.querySelector('#stages details:nth-child(6)').open=true}"); await pg.click("#stages [data-gi='5'][data-gr='s']")
             await pg.wait_for_timeout(700)
             if not await pg.evaluate("()=>{const r=document.querySelector('.exrow').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}"): bad.append('opengeklapte lijst buiten beeld')
             chip = pg.locator("#stages .exrow[data-st='5'][data-p='1']"); await chip.click()
