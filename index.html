@@ -136,7 +136,7 @@ details.how summary{cursor:pointer;font-family:var(--f-d);font-weight:600;font-s
 .sesbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 #dSes{display:grid;gap:2px;font-variant-numeric:tabular-nums}
 .pchip .tag{font-family:var(--f-m);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--c5)}
-@media (max-width:520px){.sbody{padding-left:2px}.soort .muted{width:100%}.soort .chip{padding-inline:11px}}
+@media (max-width:520px){.sbody{padding-left:2px}.srt{padding:10px}.srt b{font-size:1.02rem}}
 
 /* practice */
 .exlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
@@ -147,16 +147,16 @@ details.how summary{cursor:pointer;font-family:var(--f-d);font-weight:600;font-s
 .exgear{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;color:var(--muted);display:grid;place-items:center}
 .exgear:hover{color:var(--accent)}
 .exgear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
-.nextx{text-align:left;width:100%;max-width:560px;border:1px solid var(--accent);background:var(--surface);border-radius:3px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 14px;align-items:center}
-.nextx>*{grid-column:1}
-.nextx b{font-family:var(--f-d);font-weight:400;font-size:1.1rem}
-.nextx .go{grid-column:2;grid-row:1/4;font-family:var(--f-d);color:var(--accent);letter-spacing:.05em}
-.soort{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.soort .chip{min-height:40px;padding-inline:14px}
-.soort .chip span{opacity:.7;margin-left:5px}
+.soort{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:620px}
+.srt{text-align:left;border:1px solid var(--accent);background:var(--surface);border-radius:3px;padding:12px 14px;display:grid;gap:2px;align-content:start}
+.srt b{font-family:var(--f-d);font-weight:400;font-size:1.15rem;line-height:1.2}
+.srt span{font-size:.85rem;color:var(--muted)}
+.srt:hover{background:var(--raise)}
+.srt[aria-expanded="true"]{background:var(--accent);color:var(--accent-fg)}
+.srt[aria-expanded="true"] span{color:inherit}
 .exrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
 .exrow{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:3px;padding:8px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;min-height:48px}
-.exrow:hover,.nextx:hover{border-color:var(--accent)}
+.exrow:hover{border-color:var(--accent)}
 .exrow b{font-family:var(--f-d);font-weight:400;font-size:1rem;display:block}
 .exrow small{color:var(--muted);font-size:.82rem;display:block}
 .exrow .m{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--muted);display:block}
@@ -909,7 +909,7 @@ $('prShow').onclick=()=>finish(false,'Dit is het antwoord.');
 $('prStop').onclick=()=>{ses=null;stopRun();goBack();};
 $('dNext').onclick=()=>{if(ses)sesGo();};
 $('sesStart').onclick=sesStartNow;
-$('sesGt').onchange=e=>{ui.sesGt=e.target.checked;saveCfg();renderPad();};
+$('sesGt').onchange=e=>{ui.sesGt=e.target.checked;saveCfg();};
 function stopRun(keepMic){clearTimeout(run.tm);clearInterval(run.jt);run.active=false;run.jam=null;Au.stopDrone();Au.hush();if(!keepMic){Mic.stop();mode('setup');}$('droneBtn').classList.remove('on');$('droneBtn').textContent='Drone aan';}
 function finishRound(){const ok=run.res.filter(r=>r.ok).length,tm=run.res.filter(r=>r.ms!=null),avg=tm.length?tm.reduce((a,r)=>a+r.ms,0)/tm.length/1000:null,L=limOf(run.key);
   const unit=['tap','play'].includes(run.q.type)?'noot':'antwoord',voor=run.lv0||0;
@@ -1035,19 +1035,16 @@ function renderPad(){
   $('sesInfo').textContent=[sk?`Reeks: ${sk} ${sk===1?'dag':'dagen'}`:'',due.length?`${due.length} te herhalen`:''].filter(Boolean).join(' · ');
   $('stages').innerHTML=STAGES.map((s,i)=>`<details class="stage"${i===(openSt==null?cur:openSt)?' open':''}><summary><span class="no">${ROMAN[i]}</span><h3>${s.t}<small>${s.s}</small></h3><span class="bar${prog[i]>=.8?' done':''}" title="${LVL[Math.round(prog[i]*4)]}"><span style="width:${Math.round(prog[i]*100)}%"></span></span></summary>
     <div class="sbody" data-sb="${i}">${stageBody(i)}</div></details>`).join('');}
-/* binnen een stap: één volgende oefening, en de rest per soort achter een knop, zodat je nooit de hele lijst tegelijk ziet */
+/* binnen een stap kies je zelf: eerst de soort, dan de oefening, zodat je nooit de hele lijst tegelijk ziet */
 const SOORT=[['s','Op scherm',d=>!d.gt&&!d.ear],['e','Op gehoor',d=>d.ear&&!d.gt],['g','Met gitaar',d=>d.gt]];
 let openGr=null;   // [stap, soort]
 const pSub=p=>DR[p[0]].free?'':F[p[1]].n+(DR[p[0]].nolens||DR[p[0]].fixlens?'':' · '+LENSK[p[2]]);
-function stageNext(st){const l=st.dr.map((p,j)=>({j,lv:level(pKey(p)),k:pKey(p),d:DR[p[0]]})).filter(x=>!x.d.jam&&(ui.sesGt||!x.d.gt)),v=l.filter(x=>!doneToday(x.k)),a=v.length?v:l;
-  return(a.find(x=>x.lv<2&&!x.d.ear)||a.find(x=>x.lv<2)||a.slice().sort((x,y)=>x.lv-y.lv)[0]).j;}
-function stageBody(i){const st=STAGES[i],nj=stageNext(st),np=st.dr[nj],gr=openGr&&openGr[0]===i?openGr[1]:null,
+function stageBody(i){const st=STAGES[i],gr=openGr&&openGr[0]===i?openGr[1]:null,
     G=SOORT.map(([k,n,f])=>[k,n,st.dr.map((p,j)=>[p,j]).filter(x=>f(DR[x[0][0]]))]).filter(g=>g[2].length),o=G.find(g=>g[0]===gr);
   return`<p>${st.why}</p>
-    <button class="nextx" data-st="${i}" data-p="${nj}"><span class="lbl">Volgende oefening</span><b>${DR[np[0]].n}</b><span class="muted small">${esc(pSub(np)||DR[np[0]].d)}</span><span class="go">Start</span></button>
-    <div class="row"><button class="btn" data-les="${i}">Uitleg</button><button class="btn ghost" data-view="${i}">Bekijk op de hals</button></div>
-    <div class="soort"><span class="muted small">Zelf kiezen</span>${G.map(([k,n,l])=>`<button class="chip" data-gr="${k}" data-gi="${i}" aria-pressed="${k===gr}" aria-expanded="${k===gr}">${n}<span>${l.length}</span></button>`).join('')}</div>
-    ${o?`<div class="exrows">${o[2].map(([p,j])=>{const lv=level(pKey(p)),du=isDue(pKey(p));return`<button class="exrow" data-st="${i}" data-p="${j}" title="${LVL[lv]}${du?', komt vandaag terug':''}"><i class="m${du?' d':''}" style="background:conic-gradient(var(--${lv===4?'ok':'accent'}) ${lv*25}%,transparent 0)"></i><span><b>${DR[p[0]].n}</b>${pSub(p)?`<small>${esc(pSub(p))}</small>`:''}</span></button>`;}).join('')}</div>`:''}`;}
+    <div class="soort">${G.map(([k,n,l])=>`<button class="srt" data-gr="${k}" data-gi="${i}" aria-expanded="${k===gr}"><b>${n}</b><span>${l.length} ${l.length===1?'oefening':'oefeningen'}</span></button>`).join('')}</div>
+    ${o?`<div class="exrows">${o[2].map(([p,j])=>{const lv=level(pKey(p)),du=isDue(pKey(p));return`<button class="exrow" data-st="${i}" data-p="${j}" title="${LVL[lv]}${du?', komt vandaag terug':''}"><i class="m${du?' d':''}" style="background:conic-gradient(var(--${lv===4?'ok':'accent'}) ${lv*25}%,transparent 0)"></i><span><b>${DR[p[0]].n}</b>${pSub(p)?`<small>${esc(pSub(p))}</small>`:''}</span></button>`;}).join('')}</div>`:''}
+    <div class="row"><button class="btn ghost" data-les="${i}">Uitleg</button><button class="btn ghost" data-view="${i}">Bekijk op de hals</button></div>`;}
 $('stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.p!=null){openSt=+b.dataset.st;return loadPreset(STAGES[openSt].dr[+b.dataset.p]);}
   if(b.dataset.gr){const i=+b.dataset.gi,k=b.dataset.gr;openGr=openGr&&openGr[0]===i&&openGr[1]===k?null:[i,k];openSt=i;$('stages').querySelector(`[data-sb="${i}"]`).innerHTML=stageBody(i);$('stages').querySelector(`[data-sb="${i}"] [data-gr="${k}"]`).focus({preventScroll:true});

@@ -91,8 +91,8 @@ async def main():
             for i in range(10):   # elke stap: hooguit een handvol knoppen, en via de soorten is elke oefening te bereiken
                 r = await pg.evaluate("""i=>{const d=document.querySelectorAll('#stages details')[i];d.open=true;const n=d.querySelectorAll('.sbody button').length,js=new Set();
                   for(const k of [...d.querySelectorAll('[data-gr]')].map(b=>b.dataset.gr)){d.querySelector(`[data-gr=${k}]`).click();d.querySelectorAll('.exrow').forEach(b=>js.add(b.dataset.p));}
-                  const w=document.documentElement.scrollWidth<=innerWidth;d.querySelector('[data-gr][aria-pressed=true]').click();d.open=false;return{n,all:js.size===__hk.STAGES[i].dr.length,w};}""", i)
-                if r['n'] > 6 or not r['all'] or not r['w']: bad.append(f'stap {i + 1}: {r}')
+                  const w=document.documentElement.scrollWidth<=innerWidth;d.querySelector('[data-gr][aria-expanded=true]').click();d.open=false;return{n,all:js.size===__hk.STAGES[i].dr.length,w};}""", i)
+                if r['n'] > 5 or not r['all'] or not r['w']: bad.append(f'stap {i + 1}: {r}')
             await pg.click('#stages details:nth-child(3) summary'); await pg.click("#stages [data-gi='2'][data-gr='s']")
             await pg.wait_for_timeout(700)
             if not await pg.evaluate("()=>{const r=document.querySelector('.exrow').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}"): bad.append('opengeklapte lijst buiten beeld')
