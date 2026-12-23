@@ -1,6 +1,6 @@
 # FretQuest — overdracht en werkafspraken
 
-FretQuest is een oefenapp voor de gitaarhals, gebouwd voor en met Daniël. Eén HTML-bestand, Nederlandse interface,
+FretQuest is een oefenapp voor de gitaarhals, gebouwd voor en met Daniël. Eén HTML-bestand, Nederlandse en Engelse interface,
 gehost op GitHub Pages (`main`, root) en als PWA geïnstalleerd op zijn Android-telefoon, die hij **liggend** gebruikt.
 Live: https://danielderonde52-code.github.io/FretQuest/
 
@@ -19,6 +19,7 @@ Live: https://danielderonde52-code.github.io/FretQuest/
 |---|---|
 | `index.html` | **De hele app**: omhullende pagina + stijl + markup + één `<script>` (IIFE). Dit is de bron; bewerk dit bestand direct. |
 | `theorie.html` | De handleiding "De theorie achter de hals". Losstaand; bevat een **eigen kopie** van de theorie-, hals- en lescode uit de app. |
+| `theory.html` | Engelse handleiding. **Gemaakt bestand**: niet bewerken, maar `python3 dev/theory.py` draaien na een wijziging in `theorie.html`, `dev/theory_body.html` (Engelse tekst) of de namen in `ENG`. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | PWA. De service worker is network-first (cache `fretquest-v2`); een nieuwe versie komt dus vanzelf binnen. |
 | `dev/test.py` | Rooktest (Playwright). **Draai na elke wijziging**: `python3 dev/test.py`. |
 | `dev/artifact.py` | Leidt uit `index.html` de bron voor een Claude-artifact af (voorvertoning in de chat). |
@@ -50,6 +51,9 @@ Wie ook een artifact-voorvertoning wil: `python3 dev/artifact.py > bestand.html`
   Bewust zo: Daniël vond een lijst van 11 oefeningen tegelijk overweldigend.
   Geen suggestie in een stap: wie een stap opent, wil zelf kiezen. Voorstellen horen bij Vandaag.
 - **Beginpunt**: `BEGIN` + `ui.start` (index van de stap). Alleen gevraagd aan wie nog niets geoefend heeft; `plan()` stelt nieuwe stof voor vanaf die stap.
+- **Taal** (`ui.lang`, `EN`): Nederlands is de bron en staat in de code, Engels staat in `ENG` bovenaan het script. **Elke nieuwe tekst**: `tl('...')` of tl`... ${x}` in de code en de vertaling in `ENG.s`
+  (of in `ENG.STAGES`, `LESSONS`, `HOW`, `DR`, `TOUR`: zelfde volgorde als in de code). `dev/test.py` loopt alles in beide talen door en meldt ontbrekende vertalingen. Vaste opmaak wordt vertaald door `vertaalOpmaak`.
+  Eerste keer volgt de app de taal van de telefoon; wie al oefende houdt Nederlands. Termen: trap = (scale) degree, ligging = inversion, greep = grip, kleurnoot = color note, Amerikaanse spelling.
 - **Voorstel van vandaag** (sessie + kaarten) is te verbergen met `#dayBtn`; `ui.noDay` onthoudt dat. Het knopje zelf blijft altijd bovenaan staan.
 - **Woorden in beeld**: "patroon" en "waar op de hals", niet "materiaal" en "lens" (die blijven alleen in de code). "Zo pak je het aan" in plaats van "Denkstap".
 - **Voortgang** (localStorage-sleutel `halskaart.v1`, niet hernoemen): per oefening de laatste 20 antwoorden `[ok,ms]`; `ms=-1` is niet geklokt.
@@ -78,7 +82,8 @@ hoe het er op de echte telefoon uitziet, en of de Google-lettertypen laden (in d
 ## Plan richting publicatie (besproken 22 december 2026)
 1. Bediening: gedaan. 2. Oefening "Dichtstbijzijnde drieklank": schermversie gebouwd; versie met gitaar over een doorspelend schema pas als deze bevalt.
    Daarna eerst twee of drie andere gitaristen laten proberen, vóór de vertaling.
-3. Verkoopklaar: Engelse versie, back-up van voortgang, gratis deel en betaald deel: voorgesteld, nog niet besloten.
+3. Engelse versie van app en handleiding: gedaan (23 december 2026).
+4. Verkoopklaar: back-up van voortgang, gratis deel en betaald deel, verkoopplek: voorgesteld, nog niet besloten.
 
 ## Open ideeën (geen van alle toegezegd)
 "Zing de trap" (overlapt mogelijk met zijn aparte app EarQuest), akkoordwissels, metronoom en sequenties bij "Loop de vorm",
@@ -87,7 +92,7 @@ Nog te horen van Daniël na gebruik: geluidskwaliteit en drone-volume, of de ric
 
 ## De handleiding bijwerken
 `theorie.html` wordt met de hand bijgewerkt. Figuren verwijzen met `data-fig="L<stap>.<blok>.<diagram>"` naar de `LESSONS`-kopie **in dat bestand zelf**,
-of met een naam naar `FIG`. Verandert de theorie of de uitleg in de app, werk dan de tekst hier ook bij en controleer of de kopie nog klopt.
+of met een naam naar `FIG`. Verandert de theorie of de uitleg in de app, werk dan de tekst hier ook bij en controleer of de kopie nog klopt. Pas ook `dev/theory_body.html` aan en draai `dev/theory.py`.
 
 ## Commits
 Commit als `Claude <noreply@anthropic.com>`, korte Nederlandse boodschap, en volg de attributieregels van de sessie.

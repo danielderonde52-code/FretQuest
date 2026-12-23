@@ -37,6 +37,9 @@ p{margin:0}
 .brand{font-family:var(--f-d);font-weight:700;font-size:1.55rem;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:baseline;gap:10px}
 .brand i{font-style:normal;color:var(--accent)}
 .brand small{font-family:var(--f-b);font-weight:400;font-size:.8rem;letter-spacing:0;text-transform:none;color:var(--muted)}
+.lang{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:.9rem;padding:8px 4px;margin-right:auto}
+.lang:hover{color:var(--fg)}
+#tourCard .lang{margin:0}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);max-width:100%;overflow-x:auto}
 @media (max-width:480px){.tabs button{padding:8px 9px;font-size:.86rem;letter-spacing:.02em}}
 .tabs button{border:0;background:none;padding:8px 14px;font-family:var(--f-d);font-weight:600;font-size:.98rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
@@ -294,7 +297,7 @@ html.pl #tourCard .btn{min-height:34px;padding:4px 14px;font-size:.9rem}
 
 <div class="app">
   <header class="top">
-    <div class="brand"><span>Fret<i>Quest</i></span><small>de hals als één kaart</small></div>
+    <div class="brand"><span>Fret<i>Quest</i></span><small>de hals als één kaart</small></div><button class="lang" id="langBtn">English</button>
     <nav class="tabs" role="tablist">
       <button role="tab" id="t-pad" aria-selected="true">Leerpad</button>
       <button role="tab" id="t-hals" aria-selected="false">Hals</button>
@@ -393,7 +396,7 @@ html.pl #tourCard .btn{min-height:34px;padding:4px 14px;font-size:.9rem}
   <div id="tourHole"></div>
   <div id="tourCard">
     <h3 id="tourH"></h3><p id="tourP"></p>
-    <div class="trow"><span class="tdots" id="tourDots"></span><span class="sp"></span><button id="tourSkip">Overslaan</button><button class="btn ghost" id="tourBack">Terug</button><button class="btn" id="tourNext">Volgende</button></div>
+    <div class="trow"><span class="tdots" id="tourDots"></span><span class="sp"></span><button class="lang" id="tourLang" hidden>English</button><button id="tourSkip">Overslaan</button><button class="btn ghost" id="tourBack">Terug</button><button class="btn" id="tourNext">Volgende</button></div>
   </div>
 </div>
 
@@ -402,6 +405,157 @@ html.pl #tourCard .btn{min-height:34px;padding:4px 14px;font-size:.9rem}
 const $=id=>document.getElementById(id);
 const mod=(n,m=12)=>((n%m)+m)%m, rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================= Engels =================
+   Nederlands is de bron en staat gewoon in de code. Hier staat de Engelse versie:
+   s = losse teksten (sleutel = de Nederlandse tekst, {0} {1} = ingevulde waarden), de rest per onderdeel in dezelfde volgorde als in de code.
+   Nieuwe tekst toevoegen: tl('...') of tl`... ${x}` in de code en de vertaling hier; dev/test.py meldt wat ontbreekt. */
+const ENG={
+ GROUPS:{int:'Intervals',tri:'Triads',arp:'Arpeggios',pent:'Pentatonic',mode:'Scales and modes',metal:'Harmonic minor'},
+ F:{pow:['Power chord (1–5)'],chr:['All 12 intervals'],maj:['Major triad'],min:['Minor triad'],dim:['Diminished triad'],aug:['Augmented triad'],
+  maj7:['Maj7 arpeggio'],dom7:['Dominant 7 arpeggio'],m7:['Minor 7 arpeggio'],m7b5:['m7♭5 arpeggio'],pmin:['Minor pentatonic'],pmaj:['Major pentatonic'],
+  blues:['Blues scale','Minor pentatonic with the ♭5 as a passing note.'],ion:['Major (Ionian)','Major pentatonic plus 4 and 7.'],dor:['Dorian','Minor with a major 6. Minor pentatonic plus 2 and 6.'],
+  phr:['Phrygian','Minor with a ♭2, a half step above the root. Dark and menacing.'],lyd:['Lydian','Major with a ♯4. Major pentatonic plus ♯4 and 7.'],mix:['Mixolydian','Major with a ♭7. The sound of blues rock and hard rock riffs.'],
+  aeo:['Minor (Aeolian)','Minor pentatonic plus 2 and ♭6.'],loc:['Locrian','Minor with a ♭2 and ♭5. Unstable, rarely used as a key.'],
+  hmin:['Harmonic minor','Minor with a major 7. The gap from ♭6 to 7 gives it the neoclassical sound.'],phd:['Phrygian dominant','Phrygian with a major third. The fifth mode of harmonic minor.']},
+ LENS:{all:'Whole neck',pos:'By position (CAGED)',nps:'3 notes per string',set:'On three strings',str:'On one string'},
+ LENSK:{all:'whole neck',pos:'by position',nps:'3 notes per string',set:'on three strings',str:'on one string'},
+ LVL:['New','Exploring','Growing','Solid','Fluent'],
+ DR:{naam:['Name the note','One fret lights up. Which note is it?'],vind:['Find the note','Tap a note everywhere on the neck. Follow the octave chain to the end.'],
+  trap:['Name the degree','A note lights up. Which scale degree is it, meaning which number counted from the root?'],zoek:['Find the degree','Tap every note of one scale degree, for example every 5.'],
+  bouw:['Build the shape','An empty neck with only the roots. Tap the whole shape from memory.'],herken:['Which one is this?','A pattern without labels. Recognize it by its shape around the root.'],
+  gnoot:['Play the note','The app names a note and a string. Play it. The microphone checks the pitch, not the string.'],gtrap:['Play the degree','The app names a scale degree and a string. Find it from the root. The microphone checks the pitch, not the string.'],
+  gloop:['Run the shape','Play the shape note by note, up and back down. The app follows you.'],wissel:['Shape switch','A note in one position is circled. Tap the same scale degree in the next position.'],
+  gwissel:['Position shift','Run up one position and down the next. The app follows you.'],toon:['Chords in the key','Which chord is the IV in G major? Learn which seven chords belong together.'],
+  dicht:['Nearest triad','Walk through a chord progression. For each next chord, tap the triad closest to your hand.'],hoor:['Hear the degree','You hear the key, then one note. Which scale degree is it? Just listen, no guitar needed.'],
+  hvind:['Hear and find','You hear the circled root, then a note from the position. Point it out. Your first tap counts.'],hspeel:['Hear and play','You hear a root, then a note from the position. Play that note back on your guitar; searching by ear is fine.'],
+  jam:['Land on the drone','Play freely over a drone. The app shows which scale degree you are playing and gives you notes to land on.']},
+ STAGES:[
+  ['Notes and octaves','Every note on every string, without counting','Everything that follows depends on note names. The goal is any note within a second. The octave shapes are your framework: once you know one C, you know them all.'],
+  ['Intervals','The fixed distances from a root','An interval is a fixed distance on the neck. If you know where the 3, the 5 and the ♭7 sit relative to a root, you can build any shape yourself instead of memorizing it. Watch the B string: everything shifts up one fret there. Start with the power chord: just the 1 and the 5.'],
+  ['CAGED','Five chord shapes that divide the neck','Five chord shapes together cover the whole neck. Every position from here on belongs to one of them. A major chord consists of 1, 3 and 5, a minor chord of 1, ♭3 and 5. For each shape, learn where the roots are and build those chord tones around them.'],
+  ['Pentatonic','Chord tones plus two notes','Minor pentatonic is the minor chord (1 ♭3 5) plus 4 and ♭7. Each of the five boxes sits around a CAGED shape. Learn them not only as shapes but also as scale degrees, so you know which note you are landing on.'],
+  ['Major and minor','Pentatonic plus two more notes','The full scale is the pentatonic scale with two notes added. First in the five positions, then with three notes per string: that pattern runs evenly and is made for speed.'],
+  ['Triads','Three notes on three strings, in three inversions','You know the 1, 3 and 5 from the CAGED shapes. Here you make them small: three notes on three adjacent strings, for playing rhythm and for landing on in a solo. Diminished (1 ♭3 ♭5) and augmented (1 3 ♯5) then change only the fifth. On a set of three strings, the three inversions form a chain along the neck.'],
+  ['Arpeggios','Chord tones as landing points','An arpeggio is a chord played note by note. These are the notes a solo lands on well. A seventh chord is a triad with a 7 added.'],
+  ['Modes','The same shapes, one color note per mode','A mode is not a new shape. It is the pentatonic scale you know plus two notes, one of which defines the sound. Dorian is minor with a 6, Phrygian is minor with a ♭2, Mixolydian is major with a ♭7. For each mode, learn to find that one color note and land on it.'],
+  ['Harmonic minor','With Phrygian dominant','Harmonic minor is minor with a major 7. Phrygian dominant is the same scale starting from its fifth degree. Together they give you the sound of neoclassical rock and metal, flamenco and a lot of film music. Compared with what you already know, only one note moves each time.'],
+  ['The whole neck','Letting go of positions and connecting them','Now the positions loosen up: play along one string, find scale degrees across the whole neck and land on targets while the drone plays. This is where the separate shapes become one map.']],
+ LESSONS:[
+  [['Start with two strings','First memorize just the E and A strings. The natural notes are two frets apart, except E–F and B–C, which sit right next to each other. Fret 12 is the open string again. The sharps and flats are the frets in between.'],
+   ['Octave from the E and A strings','The same note an octave higher is two strings up and two frets further. So through the E string you also know the D string, and through the A string the G string.'],
+   ['Octave from the D and G strings','The B string is tuned a half step lower than you would expect. That makes the jump one fret bigger here: two strings up and three frets further.'],
+   ['The chain','String the jumps together and you have them all. There are two chains: E → D → B and A → G → e. The high e string is the same as the low E string. Once you know one C, you know every C.']],
+  [['On one string, an interval is a number of frets','Each fret is a half step. Counted from the root: ♭3 is 3 frets, 3 is 4, 4 is 5, 5 is 7, ♭7 is 10 and the octave is 12. This is the ruler that all shapes come from.'],
+   ['One string higher','The next string sounds 5 frets higher. So the same fret on the next string is the 4. Around it are the notes you need most: the 5 is two frets further (the power chord), the 3 one fret back, the ♭3 two frets back.'],
+   ['Two strings higher','Two strings up, the octave is two frets further. Directly above the root is the ♭7, between them the 7, and one fret back the 6.'],
+   ['The remaining four: ♭2, 2, ♭5 and ♭6','Each of these four is one or two frets from an anchor. The ♭2 is one fret above the root, the 2 is two frets above it. The ♭5 is one fret below the 5 and is also called the tritone: exactly half an octave. The ♭6 is one fret above the 5. That completes all twelve.'],
+   ['The B string shifts everything up one fret','When you cross from the G to the B string, every shape sits one fret higher than you are used to. The 4 is not directly above but one fret further; the 3 is directly above. This is the only exception on the neck.'],
+   ['How to get from root to target','Do not count through the scale. First see the nearest root. Then take an anchor you know blind: the 5 or the octave. The target is always close to an anchor: ♭7 is two frets below the octave, 6 is two frets above the 5, 3 and ♭3 are just below the 4. Correct for the B string last.']],
+  [['An open chord is a shape','This is the open C chord the way you finger it. A major chord consists of three notes, 1, 3 and 5: together they are called a triad. Here they are spread over five strings. The faint dots are the same chord tones that this grip leaves out. Remember where the roots are: for the C shape, on the A and B strings.'],
+   ['The five grips','You can move all five open chords: C, A, G, E and D. Your index finger then takes the place of the nut. Here all five are fingered as a C chord. You do not have to be able to play them all in full; what matters is seeing the shape and where the roots are.'],
+   ['Five shapes, one chord','Along the neck, the five grips sit side by side. The order is always C, A, G, E, D, and then it starts again. Each grip begins where the previous one ends.'],
+   ['Roots are the hinges','Neighboring shapes share a root. C and A share the one on the A string, A and G the one on the G string, G and E the ones on the E strings, E and D the one on the D string, D and C the one on the B string. So from every root you can go two ways.'],
+   ['Minor works the same way','The five minor grips sit in the same places, with the ♭3 instead of the 3. Here is A minor. The Em shape at fret 5 is the basis of pentatonic box 1.'],
+   ['From grip to position','In the exercises you build all the chord tones within five frets for each position. That is the grip plus the chord tones right next to it. See the grip first, then fill in the rest.']],
+  [['Start with the chord tones','Inside box 1 of A minor pentatonic is the Em shape of A minor. First see only 1, ♭3 and 5.'],
+   ['Plus two notes: 4 and ♭7','The pentatonic scale is the triad with the 4 and the ♭7 added. There are exactly two notes on each string. Once you know which of the two is the chord tone, you know where you can land.'],
+   ['Five boxes joined together','Each box shares its edge with the next: the right side of box 1 is the left side of box 2. Together they cover the whole neck. The roots are your landmarks.'],
+   ['Major pentatonic: same shape, different root','C major pentatonic has exactly the same notes as A minor pentatonic. Only the home base moves: the ♭3 of A becomes the 1 of C. There is no new box to learn, but you do need to see the scale degrees afresh.'],
+   ['The blues scale: add the ♭5','Add one note to minor pentatonic: the ♭5, between the 4 and the 5. It is a passing note. You play through it on the way to the 4 or the 5 and do not stay on it.']],
+  [['Minor: add 2 and ♭6','The full minor scale is the pentatonic box with two notes added. Both are one fret from a note you already know: the 2 just below the ♭3, the ♭6 just above the 5.'],
+   ['Major: add 4 and 7','For major you add the 4 and the 7. The 4 is one fret above the 3, the 7 one fret below the root.'],
+   ['Three notes per string','The same notes, divided differently: three on every string. There are only three fingerings per string (2+2 frets, 2+1 or 1+2), and identical fingerings sit next to each other. The pattern slowly moves toward the bridge.']],
+  [['Three notes: 1, 3 and 5','A major triad is the root with the 3 and the 5 above it. On three adjacent strings it fits under three fingers. Here is C major on the G, B and e strings.'],
+   ['Three inversions along the neck','Put a different note at the bottom and you get the next inversion. The three inversions follow each other along the neck and start again after 12 frets. The place of the root tells you which one it is: at the bottom, at the top or in the middle.'],
+   ['Minor: the third moves down one fret','In each inversion, lower only the 3 to the ♭3. The 1 and the 5 stay put. So you are not learning six shapes but three, with one movable note.'],
+   ['Diminished: the fifth moves down one fret','Take the minor triad and lower the 5 to the ♭5. The formula is 1 ♭3 ♭5: two minor thirds stacked. Between 1 and ♭5 is a tritone, which makes it sound tense: it wants to resolve. You find it on the seventh degree of major and the second degree of minor.'],
+   ['Augmented: the fifth moves up one fret','Take the major triad and raise the 5 to the ♯5. The formula is 1 3 ♯5: two major thirds stacked. Each note is four frets from the next, so the three inversions have exactly the same shape and move up four frets each time. It sounds suspended and asks to continue. You find it on the ♭3 of harmonic minor.'],
+   ['Telling the four types apart','Look in two steps. First the third: major (3) or minor (♭3). Then the fifth: perfect, lowered or raised. A major third with a perfect fifth is major, with a ♯5 it is augmented. A minor third with a perfect fifth is minor, with a ♭5 it is diminished. This is also how the exercise Which one is this works.'],
+   ['How to work','Find the root on one of the three strings. If it is on the lowest string, the 3 and 5 are above it. If it is at the top, the 3 and 5 are below it. If it is in the middle, the 5 is below and the 3 above. On other sets of three strings the shapes are the same, apart from the shift at the B string.'],
+   ['Chords that belong together','Build a triad on every note of a scale, using only notes from that scale. That gives you seven chords: together they form a key. They are numbered with Roman numerals. Uppercase means major, lowercase means minor and a small circle means diminished. In major the row is always I ii iii IV V vi vii°. So the IV in G major is C, and the vi is Em.'],
+   ['The same in minor','In minor the row is i ii° III iv v VI VII. A minor and C major have the same notes and therefore the same chords; only the home base differs. So Am – F – C – G is i – VI – III – VII. A chord of a different type strictly speaking does not belong: in A minor, Dm does and D does not. There is one exception you will meet often: the v is played as a major chord, so E instead of Em, because it pulls home more strongly. That comes from harmonic minor, step IX.'],
+   ['From chord to chord: the shortest way','A chord progression is a series of chords that goes round, for example Am – F – C – G. You do not have to jump across the neck to play it: every chord has a triad close to your hand. Notes that two chords share stay where they are. The rest move one or two frets on the same string. From Am to F only one note moves. The app adds up all the frets; the triad with the smallest total is the nearest.']],
+  [['Triad plus seventh','A seventh chord is the triad with a 7 or ♭7 added. Am7 is 1, ♭3, 5 and ♭7.'],
+   ['The arpeggio is already in the box','Minor pentatonic is the m7 arpeggio plus the 4. Leave out the 4 and you are playing only chord tones.'],
+   ['Four types','Maj7 is 1 3 5 7. Dominant 7 is 1 3 5 ♭7. Minor 7 is 1 ♭3 5 ♭7. m7♭5 is 1 ♭3 ♭5 ♭7. From one type to the next, one note changes each time. Compare them with Am7 above: in A7 the third becomes major, then in Amaj7 the seventh does too. Am7♭5 is Am7 with a lowered fifth: the diminished triad plus ♭7.']],
+  [['Same notes, different home base','D Dorian has the same notes as C major. The difference is which note sounds like home. That is where the modes come from, but it is not the easiest way to remember them.'],
+   ['Compare with what you already know','It works better to put the modes side by side on the same root. Dorian and Phrygian are minor with one different note. Dorian has a 6 instead of a ♭6. Phrygian has a ♭2 instead of a 2.'],
+   ['The major family','Mixolydian is major with a ♭7. Lydian is major with a ♯4.'],
+   ['The other three','You already know Ionian and Aeolian: they are the ordinary major and minor scales. Locrian is the seventh mode: minor with a ♭2 and a ♭5. Because the fifth is lowered, the root does not feel stable; you rarely meet it as a key, but you do as a color over an m7♭5 chord.'],
+   ['How to work','Play the pentatonic box you know, minor or major. Add the color note and land on it so you can hear it. The second extra note will follow by itself.']],
+  [['Harmonic minor: the ♭7 becomes 7','Take the minor scale and move the ♭7 up one fret. This creates a jump of three frets between ♭6 and 7, and that gives it its sound.'],
+   ['Phrygian dominant: the same notes from the 5','E Phrygian dominant has the same notes as A harmonic minor. Seen from E, it is Phrygian with a major third. Use it over the E chord in a piece in A minor.']],
+  [['Along one string','On one string you see the scale as whole and half steps. This frees you from the boxes and shows how they run into each other.'],
+   ['Landing on chord tones','The chord tones cover the whole neck like a net. Wherever you are, there is a 1, ♭3 or 5 within two frets.']]],
+ HOW:{
+  toon:'Walk up the scale from the root and count along. You do not have to work out the type, because it is fixed. In major, I, IV and V are major; in minor, III, VI and VII are. The chord with the small circle is diminished, the rest are minor.',
+  dicht:'First look at which notes you already have. If a note is also in the next chord, leave it where it is. Find the other notes on the same string, one or two frets away. So do not think of a new grip, but of what moves.',
+  wissel:'See which root the two positions share. From that root, lay out the same interval shape in the new position. You will see that the next position is not a new shape but the same scale degrees a little further along.',
+  gwissel:'Shift to the next position on the high e string and run down it. While shifting, look at the root of the new position, not at your fingers.',
+  hoor:'First listen to the key until you can hum the root. Then hear how the note relates to it: does it rest (1, 3, 5) or does it want to go somewhere? In your head, sing from the note back to the root. Use the Root button as often as you like.',
+  hvind:'You hear the circled root first, then the note. Name the scale degree in your head and measure that distance on the neck from the circled root. If the note sounds lower than the root, it lies below it. Guessing on the neck teaches you nothing; your first tap counts.',
+  hspeel:'You hear the root first, then the note. Sing or hum the note first. Then find it on your guitar. Feeling around for it is fine at first; the goal is to hit it in one go because you recognize the degree.',
+  naam:'Find the nearest anchor you know for sure: an open string, fret 5, 7 or 12, or a note on the E or A string. Walk from there. The walking disappears by itself.',
+  vind:'Start at the lowest spot and follow the octave chain: two strings up and two frets further, or three frets from the D and G strings. The open strings and the frets above 12 count too.',
+  trap:'First see which root is closest. Then recognize the distance as a shape. Do not count up the scale from 1.',
+  zoek:'Go past every root in view and lay the same interval shape against it each time. Check the B string.',
+  bouw:'Build in layers. First the third and the fifth at every root, then the remaining notes. Say the degrees out loud.',
+  herken:'Look at the notes around the root. Is there a note one fret above the 1? Is the third major or minor? Is the fifth perfect, lowered or raised? Is it a ♭7 or a 7?',
+  gnoot:'Picture the fret before you play, and say the note out loud. The microphone only hears the pitch: it also accepts the same pitch on another string, so watch the string yourself.',
+  gtrap:'First see the root on or next to that string, then the distance to the note. The microphone only hears the pitch, so watch the string yourself.',
+  gloop:'Think of the scale degree on every note. Slow and even works better than fast.',
+  jam:'Keep the root in view while you play. Look at the target before you play toward it, and hold the note: a landing only counts after half a second.'},
+ SOORT:['On screen','By ear','With guitar'],
+ BEGIN:[['I am just starting','I do not know the notes on the neck yet.'],['I can find most notes','Intervals and scale degrees are new to me.'],['I know intervals','I want to learn CAGED.'],['I play pentatonic','I want to know which notes I am playing.'],['I know the scales','I want to go on to triads, arpeggios and modes.']],
+ TOUR:[
+  ['Welcome to FretQuest','FretQuest teaches you to see the guitar neck as one map: notes, intervals, triads, scales and modes, step by step. This tour takes a minute.','Start'],
+  ['The path','Ten steps, from single notes to the whole neck. Open a step for the explanation and the exercises that go with it. Nothing is locked: you can start anywhere.'],
+  ['Today','Every day the app suggests a varied mix, matched to how far along you are. Tap a card, or start the ten-minute session, which runs them one after another. Prefer to choose for yourself? Hide this with the button at the top right.'],
+  ['The neck','Look up any chord and any scale in any key: across the whole neck, by position or by string. The color shows the role of a note: root, third, fifth or seventh.'],
+  ['Practice','Three kinds of exercises: on screen, by ear (with headphones) and with your guitar, with the microphone listening. Tap one and you are off. Use the button on the right to set up an exercise first.'],
+  ['Progress','For each exercise you see a level: exploring, growing, solid or fluent. There is no standard you have to meet. The app only uses the level to choose what to offer you tomorrow.'],
+  ['Off you go','Tell the app where you are now; you can always change this at the bottom of the path. Ten minutes a day works better than an hour a week. On a phone, the app works best in landscape.','Begin']],
+ s:{
+'de hals als één kaart':'the neck as one map','Leerpad':'Path','Hals':'Neck','Oefenen':'Practice','Voortgang':'Progress',
+'Waar sta je nu?':'Where are you now?','Kies wat het best past. De app begint daar; alles blijft gewoon open.':'Choose what fits best. The app starts there; everything stays open.',
+'Start sessie van 10 minuten':'Start 10-minute session','Met gitaar':'With guitar','Verbergen':'Hide','Vandaag':'Today',
+'Een afwisselende mix, afgestemd op waar je staat. De sessie doet ze achter elkaar; los kiezen kan ook. Wat je gedaan hebt, maakt plaats voor iets anders.':'A varied mix, matched to where you are. The session runs them one after another, or pick them one by one. What you have done makes room for something else.',
+'Het pad':'The path','Elke stap bouwt op de vorige, maar alles staat open: kies gerust zelf. De app houdt per oefening bij hoe stevig hij zit en stelt daar elke dag een andere mix op af.':'Each step builds on the one before, but everything is open, so feel free to choose. The app tracks how solid each exercise is and uses that for a different mix every day.',
+'nieuw':'new','verkennen':'exploring','groeiend':'growing','stevig':'solid','vlot':'fluent','Theoriehandleiding':'Theory guide','Beginpunt wijzigen':'Change starting point','Rondleiding bekijken':'Take the tour',
+'Opbouw':'Layers','Labels':'Labels','Oefen dit':'Practice this','Speel af':'Play','Drone aan':'Drone on','Drone uit':'Drone off','Geluid bij tikken':'Sound on tap',
+'Tik op een oefening en hij begint. Met het knopje rechts stel je hem eerst in.':'Tap an exercise to start it. Use the button on the right to set it up first.','Start':'Start','Alle oefeningen':'All exercises',
+'Willekeurige toonsoort':'Random key','Willekeurige toonsoort per ronde':'Random key each round','Willekeurige positie':'Random position','App kiest de snaren':'App picks the strings','Grondtonen tonen':'Show roots','Akkoordnoten tonen':'Show chord notes','Automatisch door bij goed':'Continue automatically when right','Aantal per ronde':'Questions per round',
+'Zo pak je het aan':'How to approach it','Je speelt':'You play','Land op':'Land on','Microfoon aan':'Microphone on','Microfoon uit':'Microphone off','Gevoeligheid':'Sensitivity','Opnieuw':'Again','Grondtoon':'Root','Grond':'Root','Volgende':'Next','Toon antwoord':'Show answer','Antwoord':'Answer','Stoppen':'Stop','Stop':'Stop',
+'Nog een ronde':'Another round','Aanpassen':'Adjust','Andere oefening':'Other exercise','Naar het leerpad':'To the path','Terug naar de uitleg':'Back to the explanation',
+'Per oefening kijkt de app naar je laatste 20 antwoorden. Het niveau loopt van verkennen via groeiend en stevig naar vlot. Stevig betekent dat het meestal goed gaat; vlot dat het ook binnen de richttijd lukt. De richttijd is ruim en telt het vinden van de knop mee; het eerste antwoord van een ronde wordt niet geklokt. Wat stevig zit, komt terug na 1, 3, 7, 14 en 30 dagen.':'For each exercise the app looks at your last 20 answers. The level goes from exploring through growing and solid to fluent. Solid means you usually get it right; fluent means you also do so within the target time. The target time is generous and includes finding the button; the first answer of a round is not timed. What is solid comes back after 1, 3, 7, 14 and 30 days.',
+'Voortgang wissen':'Clear progress','Overslaan':'Skip','Terug':'Back',
+'hele hals':'whole neck','positie {0}':'position {0}','3 per snaar vanaf {0}':'3 per string from {0}','snaren {0}':'strings {0}','{0}-snaar':'{0} string','Gitaarhals, fret {0} tot {1}':'Guitar neck, fret {0} to {1}',
+'De microfoon is geblokkeerd in deze weergave. Open de losse kopie (index.html) in Chrome om mee te spelen. Tikken op de hals werkt hier wel.':'The microphone is blocked in this view. Open the app itself in Chrome to play along. Tapping the neck does work here.',
+'Toegang geweigerd. Sta de microfoon toe in de site-instellingen van je browser.':'Access denied. Allow the microphone in your browser’s site settings.','Geen microfoon gevonden. Open de pagina via https.':'No microphone found. Open the page via https.',
+'Speel losse noten en laat ze even klinken. De microfoon hoort de toon, niet de snaar.':'Play single notes and let them ring. The microphone hears the pitch, not the string.','Zonder microfoon: tik de noot op de hals.':'Without a microphone: tap the note on the neck.','De microfoon luistert zodra het voorbeeld is uitgeklonken.':'The microphone listens once the example has faded out.',
+'Majeur of mineur':'Major or minor','Majeur':'Major','Mineur':'Minor','Patroon':'Pattern','Waar op de hals':'Where on the neck','Positie':'Position','Vanaf welke trap':'Starting degree','Snaren':'Strings','Snaar':'String',
+'Alles':'Everything','Pentatonisch':'Pentatonic','Akkoordtonen':'Chord tones','Trappen':'Degrees','Noten':'Notes','Geen':'None','grondtoon':'root','terts':'third','kwint':'fifth','septiem':'seventh','overige':'other','kleurnoot':'color note',
+'Zelfde noten als {0} majeur. ':'Same notes as {0} major. ','Zelfde noten als {0} harmonisch mineur. ':'Same notes as {0} harmonic minor. ','en':'and','Kleurnoot: {0}. ':'Color note: {0}. ',
+'Getikt: {0} op de {1}-snaar, fret {2} = trap {3} van {4}':'Tapped: {0} on the {1} string, fret {2} = degree {3} of {4}',
+'{0} blijven liggen.':'{0} stay where they are.','{0} blijft liggen.':'{0} stays where it is.','Samen {0} frets.':'{0} frets in total.','Het kan dichterbij, zie de hals.':'There is a closer one, see the neck.','Schema rond, samen {0} frets.':'Full circle, {0} frets in total.','Blijf op de snaren {0}.':'Stay on strings {0}.','Te veel missers.':'Too many misses.','{0} keer mis getikt.':'Missed taps: {0}.','Goede noten, maar samen geen drieklank. Neem 1, 3 en 5 dicht bij elkaar.':'Right notes, but together they are not a triad. Take 1, 3 and 5 close together.',
+'Welke noot is dit?':'Which note is this?','Tik elke {0} op de hals':'Tap every {0} on the neck','{0}: welke trap?':'{0}: which degree?','{0}: tik elke {1}':'{0}: tap every {1}','Bouw {0} in {1}':'Build {0} in {1}','Welk patroon is dit? De gouden 1 is de grondtoon.':'Which pattern is this? The gold 1 is the root.',
+'op de {0}-snaar':'on the {0} string','Speel {0} op de {1}-snaar':'Play {0} on the {1} string','{0}: speel de {1} op de {2}-snaar':'{0}: play the {1} on the {2} string','Loop {0} in {1}, omhoog en terug':'Run {0} in {1}, up and back down','{0}: tik elke {1} in positie {2}':'{0}: tap every {1} in position {2}','{0}: positie {1} omhoog, positie {2} omlaag':'{0}: up position {1}, down position {2}',
+'{0} mineur':'{0} minor','{0} majeur':'{0} major','{0} in {1} is {2} ({3}).':'{0} in {1} is {2} ({3}).','{0}: welk akkoord hoort er niet bij?':'{0}: which chord does not belong?','Welk akkoord hoort er niet bij?':'Which chord does not belong?','hoort er niet bij: in {0} is het {1}':'does not belong: in {0} it is {1}','{0}: welk cijfer heeft {1}?':'{0}: which numeral is {1}?','Welk cijfer heeft dit akkoord?':'Which numeral is this chord?','{0} is de {1} van {2}':'{0} is the {1} of {2}','{0}: welk akkoord is de {1}?':'{0}: which chord is the {1}?','Welk akkoord is dit?':'Which chord is this?','de {0} van {1}: {2}':'the {0} of {1}: {2}',
+'Je ligt op {0}. Tik de dichtstbijzijnde {1}':'You are on {0}. Tap the nearest {1}','{0}: welke trap hoor je?':'{0}: which degree do you hear?','Welke trap hoor je?':'Which degree do you hear?','de {0} van {1} is {2}':'the {0} of {1} is {2}','{0}: tik de noot die na de omcirkelde grondtoon klinkt':'{0}: tap the note that sounds after the circled root','Het was de {0} ({1}).':'It was the {0} ({1}).','{0}: speel de noot na die op de omcirkelde grondtoon volgt':'{0}: play back the note that follows the circled root','Eerst de grondtoon, dan de noot. Speel de noot na.':'First the root, then the note. Play the note back.','de {0} is {1}':'the {0} is {1}',
+'Op scherm':'On screen','Op gehoor':'By ear','Op gitaar':'On guitar','met gitaar':'with guitar','{0} instellen':'Set up {0}','Instellen':'Set up',
+'Geen ronde: speel zo lang je wilt.':'No rounds: play as long as you like.','Ronde van {0}. Richttijd: ongeveer {1} s per antwoord.':'Round of {0}. Target time: about {1} s per answer.','Ronde van {0}. Richttijd: ongeveer {1} s per noot.':'Round of {0}. Target time: about {1} s per note.','Zet je geluid aan; een koptelefoon werkt het best.':'Turn your sound on; headphones work best.',
+'Sessie, onderdeel {0}':'Session, part {0}','{0} goed':'{0} right','Goed · {0} s per noot. ':'Right · {0} s per note. ','Goed · {0} s. ':'Right · {0} s. ','Goed. ':'Right. ','Niet goed. ':'Not right. ','Afronden':'Finish','Het was {0}. ':'It was {0}. ','Die noot klopt, maar valt buiten deze vorm. Hij telt niet mee.':'That note is right, but it is outside this shape. It does not count.','De {0}.':'The {0}.','{0} s voor {1} noten.':'{0} s for {1} notes.','Dit is de kortste weg.':'This is the shortest way.','Dit is het antwoord.':'This is the answer.',
+'{0} van de {1} keer koos je meteen de kortste weg. ':'You chose the shortest way right away {0} out of {1} times. ','Gemiddeld {0} s per noot (richttijd {1} s), het eerste antwoord niet meegeteld. ':'Average {0} s per note (target {1} s), not counting the first answer. ','Gemiddeld {0} s per antwoord (richttijd {1} s), het eerste antwoord niet meegeteld. ':'Average {0} s per answer (target {1} s), not counting the first answer. ','Niveau: {0}, een stap omhoog.':'Level: {0}, one step up.','Niveau: {0}.':'Level: {0}.','Komt terug over {0} dag.':'Comes back in {0} day.','Komt terug over {0} dagen.':'Comes back in {0} days.',
+'{0}, {1}. Zet de drone aan en speel. Land op het doel en houd de noot even vast; erlangs lopen telt niet.':'{0}, {1}. Turn on the drone and play. Land on the target and hold the note briefly; passing over it does not count.','Drone via de speaker stoort de microfoon. Gebruik een koptelefoon, of neem een drone op met je looper.':'A drone through the speaker disturbs the microphone. Use headphones, or record a drone on a looper.','{0} gespeeld · {1} landingen · {2} noten in de ladder, {3} erbuiten':'{0} played · {1} landings · {2} notes in the scale, {3} outside it',
+'mineur toonsoorten':'minor keys','majeur toonsoorten':'major keys','schema’s in mineur':'progressions in minor','schema’s in majeur':'progressions in major',
+'Sessie klaar':'Session done','{0} onderdelen in {1} minuten.':'{0} parts in {1} min.','Volgende: {0}':'Next: {0}','{0} van {1} minuten. ':'{0} of {1} minutes. ',
+'Herhalen':'Review','Zat stevig, komt vandaag terug':'Was solid, back today','Vooruitkijken':'Look ahead','Nieuw':'New','Stap {0} · {1}':'Step {0} · {1}','Verdiepen':'Go deeper','Hier zit nog groei in':'Room to grow here','Afwisseling':'Variety','Iets anders, om het fris te houden':'Something else, to keep it fresh','Alleen luisteren, met koptelefoon':'Just listen, with headphones','Met de gitaar':'With your guitar','Vijf minuten is genoeg':'Five minutes is enough',
+'Voorstel van vandaag tonen':'Show today’s suggestion','Voorstel van vandaag verbergen':'Hide today’s suggestion','{0} Je begint bij stap {1}.':'{0} You start at step {1}.','Reeks: {0} dag':'Streak: {0} day','Reeks: {0} dagen':'Streak: {0} days','{0} te herhalen':'{0} to review','{0} oefening':'{0} exercise','{0} oefeningen':'{0} exercises','{0}, komt vandaag terug':'{0}, back today','Uitleg':'Explanation','Bekijk op de hals':'View on the neck',
+'{0}: samen {1} fret verschoven':'{0}: moved {1} fret in total','{0}: samen {1} frets verschoven':'{0}: moved {1} frets in total','+2 snaren, +2 frets':'+2 strings, +2 frets','+2 snaren, +3 frets':'+2 strings, +3 frets','{0}-vorm':'{0} shape','De greep: E-vorm':'The grip: E shape','De positie in de oefening':'The position in the exercise','C verminderd: 1 ♭3 ♭5':'C diminished: 1 ♭3 ♭5','C overmatig: 1 3 ♯5':'C augmented: 1 3 ♯5','Majeur: 3 en 5':'Major: 3 and 5','Mineur: ♭3 en 5':'Minor: ♭3 and 5','Verminderd: ♭3 en ♭5':'Diminished: ♭3 and ♭5','Overmatig: 3 en ♯5':'Augmented: 3 and ♯5','C majeur':'C major','D Dorisch':'D Dorian','A Dorisch: de 6':'A Dorian: the 6','A Phrygisch: de ♭2':'A Phrygian: the ♭2','A Mixolydisch: de ♭7':'A Mixolydian: the ♭7','A Lydisch: de ♯4':'A Lydian: the ♯4','A Locrisch: de ♭2 en de ♭5':'A Locrian: the ♭2 and the ♭5',
+'Terug naar het leerpad':'Back to the path','Uitleg bij stap {0}':'Explanation for step {0}','Oefen het zo':'Practice it like this','Vorige uitleg':'Previous explanation','Volgende uitleg':'Next explanation',
+'vandaag':'today','over {0} d':'in {0} d','Oefening':'Exercise','Antwoorden':'Answers','Goed':'Right','Tijd':'Time','Richttijd':'Target','Niveau':'Level','Komt terug':'Comes back','Nog niets geoefend. Kies een oefening in het leerpad; je resultaten verschijnen hier.':'Nothing practiced yet. Choose an exercise on the path; your results will show up here.','Alle resultaten op dit apparaat wissen?':'Clear all results on this device?','Ja, wissen':'Yes, clear','Nee':'No'
+ }};
 
 /* ================= theorie ================= */
 const NOTE=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
@@ -452,23 +606,23 @@ function shapeName(notes,fid){
   if(F[fid].iv.includes(6)&&!F[fid].iv.includes(7))return'';   // verminderde kwint: geen gangbare CAGED-naam
   const r=new Set(notes.filter(n=>n.iv===0).map(n=>n.s)),h=s=>r.has(s);
   const L=h(0)&&h(2)?'E':h(2)&&h(4)?'D':h(1)&&h(4)?'C':h(1)&&h(3)?'A':h(0)&&h(3)?'G':h(5)&&h(2)?'E':h(5)&&h(3)?'G':'';
-  return L?L+(isMinor(fid)?'m':'')+'-vorm':'';}
+  return L?L+(isMinor(fid)?'m':'')+VORM:'';}
 function getLens(fid,root,lens){
-  const f=F[fid],set=new Set(f.iv);let notes=[],win=null,name='hele hals';
+  const f=F[fid],set=new Set(f.iv);let notes=[],win=null,name=tl('hele hals');
   const add=(s,fr)=>{const n=mk(s,fr,root);if(set.has(n.iv))notes.push(n);};
   if(lens.t==='pos'){const lo=posLos(fid,root)[lens.i||0];win={start:lo,end:lo+4};
     for(let s=0;s<6;s++)for(let fr=lo;fr<=lo+4;fr++){if(s===3&&fr===lo+4)continue;add(s,fr);}
-    const sn=shapeName(notes,fid);name='positie '+((lens.i||0)+1)+(sn?' · '+sn:'');}
+    const sn=shapeName(notes,fid);name=tl`positie ${(lens.i||0)+1}`+(sn?' · '+sn:'');}
   else if(lens.t==='nps'&&f.iv.length===7){const k=lens.i||0,pc=mod(root+f.iv[k]);const build=st=>{let m=st;const seq=[];while(seq.length<18){if(set.has(mod(m-root)))seq.push(m);m++;}return seq.map((p,j)=>mk(Math.floor(j/3),p-OPEN[Math.floor(j/3)],root));};
     notes=build(40+mod(pc-4));if(notes.some(n=>n.f<0))notes=build(52+mod(pc-4));
-    const fs=notes.map(n=>n.f);win={start:Math.min(...fs),end:Math.max(...fs)};name='3 per snaar vanaf '+deg(fid,f.iv[k]);}
+    const fs=notes.map(n=>n.f);win={start:Math.min(...fs),end:Math.max(...fs)};name=tl`3 per snaar vanaf ${deg(fid,f.iv[k])}`;}
   else if(lens.t==='set'){const a=lens.i||0;for(let s=a;s<a+3;s++)for(let fr=0;fr<=MAXF;fr++)add(s,fr);
     /* drieklanken: alleen complete liggingen (één noot per snaar, drie verschillende trappen, binnen vier frets); losse noten aan de rand vervallen */
     if(f.iv.length===3){const by=[0,1,2].map(k=>notes.filter(n=>n.s===a+k)),keep=new Set();
       for(const x of by[0])for(const y of by[1])for(const z of by[2]){const fs=[x.f,y.f,z.f];
         if(new Set([x.iv,y.iv,z.iv]).size===3&&Math.max(...fs)-Math.min(...fs)<=4)[x,y,z].forEach(n=>keep.add(key(n)));}
-      notes=notes.filter(n=>keep.has(key(n)));}name='snaren '+SNAME.slice(a,a+3).join('-');}
-  else if(lens.t==='str'){const s=lens.i||0;for(let fr=0;fr<=MAXF;fr++)add(s,fr);name=SNAME[s]+'-snaar';}
+      notes=notes.filter(n=>keep.has(key(n)));}name=tl`snaren ${SNAME.slice(a,a+3).join('-')}`;}
+  else if(lens.t==='str'){const s=lens.i||0;for(let fr=0;fr<=MAXF;fr++)add(s,fr);name=tl`${SNAME[s]}-snaar`;}
   else{for(let s=0;s<6;s++)for(let fr=0;fr<=MAXF;fr++)add(s,fr);}
   return{notes,win,name,hi:Math.max(MAXF,...notes.map(n=>n.f+1))};}
 const LENS={all:'Hele hals',pos:'Per positie (CAGED)',nps:'3 noten per snaar',set:'Op drie snaren',str:'Op één snaar'};
@@ -485,6 +639,22 @@ if(!F[cfg.fid])cfg.fid='pmin';
 const ui=Object.assign({drill:'trap',rk:true,rp:true,hint:true,auto:true,sound:true,gate:40},store.ui||{});
 /* drieklanken staan sinds 22 december 2026 vlak voor de arpeggio's: een eerder gekozen beginpunt schuift mee */
 if(!ui.sv){if(ui.start===4)ui.start=3;else if(ui.start===6)ui.start=5;ui.sv=2;}
+/* ---- taal: Nederlands is de bron, Engels komt uit ENG. Eerste keer: wie al oefende houdt Nederlands, anders volgt de app de telefoon. Wisselen laadt de app opnieuw. */
+if(ui.lang!=='nl'&&ui.lang!=='en')ui.lang=Object.keys(store.stats).length||/^nl/i.test(navigator.language||'')?'nl':'en';
+const EN=ui.lang==='en',MISS=new Set();document.documentElement.lang=ui.lang;
+function tl(z,...v){let k=typeof z==='string'?z:z.reduce((a,x,i)=>a+'{'+(i-1)+'}'+x);
+  if(EN){const e=ENG.s[k];if(e==null)MISS.add(k);else k=e;}
+  return v.length?k.replace(/\{(\d)\}/g,(_,i)=>v[i]):k;}
+const komma=x=>EN?String(x):String(x).replace('.',',');
+/* naam midden in een zin: kleine letters, maar in het Engels houden modusnamen hun hoofdletter */
+const klein=n=>EN?n.toLowerCase().replace(/\b(ionian|dorian|phrygian|lydian|mixolydian|aeolian|locrian)\b/g,m=>m[0].toUpperCase()+m.slice(1)):n.toLowerCase();
+const VORM=EN?' shape':'-vorm';
+function setLang(){ui.lang=EN?'nl':'en';saveCfg();location.reload();}
+/* vaste teksten in de opmaak */
+function vertaalOpmaak(){for(const id of ['langBtn','tourLang']){const b=$(id);b.textContent=EN?'Nederlands':'English';b.lang=EN?'nl':'en';b.onclick=setLang;}
+  if(!EN)return;
+  for(const el of [document.querySelector('.app'),$('tour')]){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.nodeValue.trim();if(!/[A-Za-z]{2}/.test(k)||/^(Fret|Quest|Nederlands)$/.test(k))continue;n.nodeValue=n.nodeValue.replace(k,()=>tl(k));}
+    el.querySelectorAll('[aria-label]').forEach(e=>e.setAttribute('aria-label',tl(e.getAttribute('aria-label'))));}}
 function saveCfg(){store.cfg=cfg;store.ui=ui;save();}
 function rec(k,ok,ms){const a=store.stats[k]||(store.stats[k]=[]);a.push([ok?1:0,Math.round(ms)]);if(a.length>20)a.shift();save();}
 /* Voortgang zonder halen of zakken. Twee losse maten per oefening:
@@ -542,7 +712,7 @@ function board(o){
   for(const m of o.xs||[]){const c=col(m.f);if(!c)continue;const cx=(c.x0+c.x1)/2,cy=y(m.s);
     g+=`<path class="xm" d="M${cx-8} ${cy-8}L${cx+8} ${cy+8}M${cx+8} ${cy-8}L${cx-8} ${cy+8}"/>`;}
   for(const c of cols)for(let s=0;s<6;s++)g+=`<rect class="tap" data-s="${s}" data-f="${c.f}" x="${c.x0}" y="${y(s)-RH/2}" width="${c.x1-c.x0}" height="${RH}"/>`;
-  return`<svg viewBox="0 0 ${W} ${H}"${o.fit?` style="max-width:${W}px;min-width:${Math.min(W,300)}px"`:''} role="img" aria-label="Gitaarhals, fret ${lo} tot ${hi}">${g}</svg>`;}
+  return`<svg viewBox="0 0 ${W} ${H}"${o.fit?` style="max-width:${W}px;min-width:${Math.min(W,300)}px"`:''} role="img" aria-label="${tl`Gitaarhals, fret ${lo} tot ${hi}`}">${g}</svg>`;}
 function onTap(el,fn){el.addEventListener('click',e=>{const t=e.target.closest('.tap');if(t)fn(+t.dataset.s,+t.dataset.f);});}
 /* Nootnamen per toonsoort: elke trap krijgt zijn eigen letter (de 3 van E is G♯, niet A♭). De grondtoon krijgt de naam
    die de minste kruisen en mollen oplevert. Noten buiten de formule volgen de richting van de toonsoort. */
@@ -653,12 +823,12 @@ const Mic={on:false,eng:null,
     if(r.note!=null)heard(r.note,null,null);
     if(run.jam)jamHold(r.midi,performance.now());}};
 function micUI(err){
-  $('micBtn').textContent=Mic.on?'Microfoon uit':'Microfoon aan';$('micBtn').classList.toggle('on',Mic.on);
+  $('micBtn').textContent=Mic.on?tl('Microfoon uit'):tl('Microfoon aan');$('micBtn').classList.toggle('on',Mic.on);
   const m=$('micMsg');m.classList.toggle('err',!!err);
-  if(err)m.textContent=window.self!==window.top?'De microfoon is geblokkeerd in deze weergave. Open de losse kopie (index.html) in Chrome om mee te spelen. Tikken op de hals werkt hier wel.'
-    :err.name==='NotAllowedError'?'Toegang geweigerd. Sta de microfoon toe in de site-instellingen van je browser.':'Geen microfoon gevonden. Open de pagina via https.';
-  else m.textContent=Mic.on?'Speel losse noten en laat ze even klinken. De microfoon hoort de toon, niet de snaar.':'Zonder microfoon: tik de noot op de hals.';
-  if(run.active&&run.drill==='hspeel'&&Mic.on)m.textContent='De microfoon luistert zodra het voorbeeld is uitgeklonken.';
+  if(err)m.textContent=window.self!==window.top?tl('De microfoon is geblokkeerd in deze weergave. Open de losse kopie (index.html) in Chrome om mee te spelen. Tikken op de hals werkt hier wel.')
+    :err.name==='NotAllowedError'?tl('Toegang geweigerd. Sta de microfoon toe in de site-instellingen van je browser.'):tl('Geen microfoon gevonden. Open de pagina via https.');
+  else m.textContent=Mic.on?tl('Speel losse noten en laat ze even klinken. De microfoon hoort de toon, niet de snaar.'):tl('Zonder microfoon: tik de noot op de hals.');
+  if(run.active&&run.drill==='hspeel'&&Mic.on)m.textContent=tl('De microfoon luistert zodra het voorbeeld is uitgeklonken.');
   if(run.active&&run.q&&!run.jam)drawQ();}
 
 /* ================= context-balk (toonsoort, materiaal, lens) ================= */
@@ -666,15 +836,15 @@ function renderCtx(el,kort,dk){
   const f=F[cfg.fid];if(cfg.lens.t==='nps'&&f.iv.length!==7)cfg.lens={t:'pos',i:0};
   const L=cfg.lens,n=lensCount[L.t];let idx='';
   for(let i=0;i<n;i++){let lab;
-    if(L.t==='pos'){const sn=shapeName(getLens(cfg.fid,cfg.root,{t:'pos',i}).notes,cfg.fid);lab=(i+1)+(sn?' · '+sn.replace('-vorm',''):'');}
+    if(L.t==='pos'){const sn=shapeName(getLens(cfg.fid,cfg.root,{t:'pos',i}).notes,cfg.fid);lab=(i+1)+(sn?' · '+sn.replace(VORM,''):'');}
     else if(L.t==='nps')lab=deg(cfg.fid,f.iv[i]);
     else if(L.t==='set')lab=SNAME.slice(i,i+3).join('-');
     else lab=SNAME[i];
     idx+=`<button class="chip" data-li="${i}" aria-pressed="${(L.i||0)===i}">${lab}</button>`;}
-  el.innerHTML=`${kort?'':`<div class="wide"><span class="lbl">Grondtoon</span><div class="row">${NOTE.map((nm,i)=>`<button class="chip k" data-root="${i}" aria-pressed="${cfg.root===i}">${rn(i,cfg.fid)}</button>`).join('')}</div></div>`}
-  ${dk?`<div><span class="lbl">Majeur of mineur</span><select class="chip" data-fid aria-label="Majeur of mineur"><option value="maj"${cfg.fid==='maj'?' selected':''}>Majeur</option><option value="min"${cfg.fid==='min'?' selected':''}>Mineur</option></select></div>`:`<div><span class="lbl">Patroon</span><select class="chip" data-fid aria-label="Patroon">${Object.keys(GROUPS).map(g=>`<optgroup label="${GROUPS[g]}">${Object.keys(F).filter(k=>F[k].g===g).map(k=>`<option value="${k}"${k===cfg.fid?' selected':''}>${F[k].n}</option>`).join('')}</optgroup>`).join('')}</select></div>
-  <div class="lensd"><span class="lbl">Waar op de hals</span><select class="chip" data-lt aria-label="Waar op de hals">${Object.keys(LENS).map(k=>`<option value="${k}"${k===L.t?' selected':''}${k==='nps'&&f.iv.length!==7?' disabled':''}>${LENS[k]}</option>`).join('')}</select></div>`}
-  ${n&&!kort?`<div class="wide lensd"><span class="lbl">${L.t==='pos'?'Positie':L.t==='nps'?'Vanaf welke trap':L.t==='set'?'Snaren':'Snaar'}</span><div class="row">${idx}</div></div>`:''}`;}
+  el.innerHTML=`${kort?'':`<div class="wide"><span class="lbl">${tl('Grondtoon')}</span><div class="row">${NOTE.map((nm,i)=>`<button class="chip k" data-root="${i}" aria-pressed="${cfg.root===i}">${rn(i,cfg.fid)}</button>`).join('')}</div></div>`}
+  ${dk?`<div><span class="lbl">${tl('Majeur of mineur')}</span><select class="chip" data-fid aria-label="${tl('Majeur of mineur')}"><option value="maj"${cfg.fid==='maj'?' selected':''}>${tl('Majeur')}</option><option value="min"${cfg.fid==='min'?' selected':''}>${tl('Mineur')}</option></select></div>`:`<div><span class="lbl">${tl('Patroon')}</span><select class="chip" data-fid aria-label="${tl('Patroon')}">${Object.keys(GROUPS).map(g=>`<optgroup label="${GROUPS[g]}">${Object.keys(F).filter(k=>F[k].g===g).map(k=>`<option value="${k}"${k===cfg.fid?' selected':''}>${F[k].n}</option>`).join('')}</optgroup>`).join('')}</select></div>
+  <div class="lensd"><span class="lbl">${tl('Waar op de hals')}</span><select class="chip" data-lt aria-label="${tl('Waar op de hals')}">${Object.keys(LENS).map(k=>`<option value="${k}"${k===L.t?' selected':''}${k==='nps'&&f.iv.length!==7?' disabled':''}>${LENS[k]}</option>`).join('')}</select></div>`}
+  ${n&&!kort?`<div class="wide lensd"><span class="lbl">${tl(L.t==='pos'?'Positie':L.t==='nps'?'Vanaf welke trap':L.t==='set'?'Snaren':'Snaar')}</span><div class="row">${idx}</div></div>`:''}`;}
 function bindCtx(el,after){
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.root!=null)cfg.root=+b.dataset.root;else if(b.dataset.li!=null)cfg.lens.i=+b.dataset.li;else return;saveCfg();after();});
@@ -688,19 +858,19 @@ function renderExplore(){
   const keep=cfg.lay==='chord'?chordSet(cfg.fid):cfg.lay==='pent'?pentSet(cfg.fid):f.iv;
   const dots=L.notes.map(n=>keep.includes(n.iv)?nd(n,cfg.fid,cfg.lab,{ring:exSel===key(n)?'cur':(f.ch||[]).includes(n.iv)?'ch':null}):nd(n,cfg.fid,cfg.lab,{cls:'ghost'}));
   $('exBoard').innerHTML=board({dots,win:L.win,hi:L.hi});
-  $('exLayer').innerHTML=[['all','Alles'],['pent','Pentatonisch'],['chord','Akkoordtonen']].map(([k,l])=>`<button class="chip" data-lay="${k}" aria-pressed="${cfg.lay===k}">${l}</button>`).join('');
-  $('exLab').innerHTML=[['deg','Trappen'],['note','Noten'],['none','Geen']].map(([k,l])=>`<button class="chip" data-lab="${k}" aria-pressed="${cfg.lab===k}">${l}</button>`).join('');
-  $('legend').innerHTML=`<span><i class="sw" style="background:var(--c1)"></i>grondtoon</span><span><i class="sw" style="background:var(--c3)"></i>terts</span><span><i class="sw" style="background:var(--c5)"></i>kwint</span><span><i class="sw" style="background:var(--c7)"></i>septiem</span><span><i class="sw o"></i>overige</span>${f.ch?'<span><i class="sw r"></i>kleurnoot</span>':''}`;
+  $('exLayer').innerHTML=[['all','Alles'],['pent','Pentatonisch'],['chord','Akkoordtonen']].map(([k,l])=>`<button class="chip" data-lay="${k}" aria-pressed="${cfg.lay===k}">${tl(l)}</button>`).join('');
+  $('exLab').innerHTML=[['deg','Trappen'],['note','Noten'],['none','Geen']].map(([k,l])=>`<button class="chip" data-lab="${k}" aria-pressed="${cfg.lab===k}">${tl(l)}</button>`).join('');
+  $('legend').innerHTML=`<span><i class="sw" style="background:var(--c1)"></i>${tl('grondtoon')}</span><span><i class="sw" style="background:var(--c3)"></i>${tl('terts')}</span><span><i class="sw" style="background:var(--c5)"></i>${tl('kwint')}</span><span><i class="sw" style="background:var(--c7)"></i>${tl('septiem')}</span><span><i class="sw o"></i>${tl('overige')}</span>${f.ch?`<span><i class="sw r"></i>${tl('kleurnoot')}</span>`:''}`;
   const M=mod(cfg.root+f.par);let rel='';
-  if(f.iv.length===7&&cfg.fid!=='ion'&&f.g==='mode')rel=`Zelfde noten als ${nn(M,cfg.fid,cfg.root)} majeur. `;
-  if(cfg.fid==='phd')rel=`Zelfde noten als ${nn(cfg.root+5,cfg.fid,cfg.root)} harmonisch mineur. `;
-  const chTxt=f.ch?`Kleurnoot: ${f.ch.map(iv=>deg(cfg.fid,iv)+' ('+nn(cfg.root+iv,cfg.fid,cfg.root)+')').join(' en ')}. `:'';
+  if(f.iv.length===7&&cfg.fid!=='ion'&&f.g==='mode')rel=tl`Zelfde noten als ${nn(M,cfg.fid,cfg.root)} majeur. `;
+  if(cfg.fid==='phd')rel=tl`Zelfde noten als ${nn(cfg.root+5,cfg.fid,cfg.root)} harmonisch mineur. `;
+  const chTxt=f.ch?tl`Kleurnoot: ${f.ch.map(iv=>deg(cfg.fid,iv)+' ('+nn(cfg.root+iv,cfg.fid,cfg.root)+')').join(` ${tl('en')} `)}. `:'';
   $('exInfo').innerHTML=`<b>${rn(cfg.root,cfg.fid)} · ${esc(f.n)} <span class="muted" style="font-family:var(--f-b);font-size:.9rem;font-weight:400">${esc(L.name)}</span></b>
     <span class="f">${f.iv.map(iv=>deg(cfg.fid,iv)).join(' ')} &nbsp;·&nbsp; ${f.iv.map(iv=>nn(cfg.root+iv,cfg.fid,cfg.root)).join(' ')}</span>
     <span class="muted small">${rel}${chTxt}${f.tip||''}</span>`;
   $('exSound').checked=ui.sound;if(Au.dr&&Au.drRoot!==cfg.root)Au.drone(cfg.root,true,.06);droneUI();}
 onTap($('exBoard'),(s,f)=>{const n=mk(s,f,cfg.root);exSel=key(n);if(ui.sound)Au.pluck(n.midi);renderExplore();
-  const el=document.createElement('span');el.className='small';el.innerHTML=`Getikt: <b style="font-size:1rem">${nn(n.midi,cfg.fid,cfg.root)}</b> op de ${SNAME[s]}-snaar, fret ${f} = trap ${F[cfg.fid].iv.includes(n.iv)?deg(cfg.fid,n.iv):DEGN[n.iv]} van ${rn(cfg.root,cfg.fid)}`;$('exInfo').appendChild(el);});
+  const el=document.createElement('span');el.className='small';el.innerHTML=tl`Getikt: ${`<b style="font-size:1rem">${nn(n.midi,cfg.fid,cfg.root)}</b>`} op de ${SNAME[s]}-snaar, fret ${f} = trap ${F[cfg.fid].iv.includes(n.iv)?deg(cfg.fid,n.iv):DEGN[n.iv]} van ${rn(cfg.root,cfg.fid)}`;$('exInfo').appendChild(el);});
 bindCtx($('exCtx'),()=>{exSel=null;renderExplore();});
 $('v-hals').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.lay){cfg.lay=b.dataset.lay;saveCfg();renderExplore();}if(b.dataset.lab){cfg.lab=b.dataset.lab;saveCfg();renderExplore();}});
@@ -711,7 +881,7 @@ function playLens(){Au.hush();const L=getLens(cfg.fid,cfg.root,cfg.lens);let ms;
   if(L.win)ms=[...new Set(L.notes.map(n=>n.midi))].sort((a,b)=>a-b);else{const T=48+mod(cfg.root);ms=F[cfg.fid].iv.map(v=>T+v).concat([T+12]);}
   Au.seq(ms.concat(ms.slice(0,-1).reverse()),ms.length>12?.2:.26);}
 $('exPlay').onclick=playLens;
-function droneUI(){const b=$('exDrone');b.classList.toggle('on',!!Au.dr);b.textContent=Au.dr?'Drone uit':'Drone aan';}
+function droneUI(){const b=$('exDrone');b.classList.toggle('on',!!Au.dr);b.textContent=tl(Au.dr?'Drone uit':'Drone aan');}
 $('exDrone').onclick=()=>{if(Au.dr)Au.stopDrone();else Au.drone(cfg.root,true,.06);droneUI();};
 
 /* ================= oefeningen ================= */
@@ -723,12 +893,13 @@ function qctx(fid,forcePos){
   if(lens.t==='nps'&&F[fid].iv.length!==7)lens={t:'pos',i:0};
   if(forcePos&&lens.t==='all')lens={t:'pos',i:rnd(5)};else if(run.rp&&lensCount[lens.t])lens.i=rnd(lensCount[lens.t]);
   return{root,fid,L:getLens(fid,root,lens)};}
-const kn=c=>`${rn(c.root,c.fid)} ${F[c.fid].n.toLowerCase()}`;
+const kn=c=>`${rn(c.root,c.fid)} ${klein(F[c.fid].n)}`;
+const wo=c=>`<em>${kn(c)}</em>, ${c.L.name}`;
 const roots=c=>c.L.notes.filter(n=>n.iv===0).map(n=>nd(n,c.fid,'deg'));
 /* twee buurposities van hetzelfde materiaal, met hun vensters */
 function pair(fid){const root=run.rk?rnd(12):cfg.root,i=run.rp?rnd(4):Math.min(run.lens.t==='pos'?(run.lens.i||0):0,3);
   const A=getLens(fid,root,{t:'pos',i}),B=getLens(fid,root,{t:'pos',i:i+1});
-  return{root,fid,A,B,i,L:B,hi:Math.max(MAXF,B.win.end+1),wins:[{start:A.win.start,end:A.win.end,label:'positie '+(i+1)},{start:B.win.start,end:B.win.end,label:'positie '+(i+2)}]};}
+  return{root,fid,A,B,i,L:B,hi:Math.max(MAXF,B.win.end+1),wins:[{start:A.win.start,end:A.win.end,label:tl`positie ${i+1}`},{start:B.win.start,end:B.win.end,label:tl`positie ${i+2}`}]};}
 /* Op gehoor in een positie: één grondtoon is het vertrekpunt. Dat is de dichtstbijzijnde grondtoon onder de gevraagde noot
    (ligt de noot onder alle grondtonen, dan de laagste). Die krijgt een ring en klinkt vóór de noot; de andere grondtonen staan er vaag bij. */
 function refRoot(c,n){const rs=c.L.notes.filter(x=>x.iv===0&&x.midi!==n.midi).sort((a,b)=>a.midi-b.midi),onder=rs.filter(x=>x.midi<n.midi);return onder.length?onder[onder.length-1]:rs[0]||null;}
@@ -759,17 +930,17 @@ function triEnd(ok,v,msg){const q=run.q,D=run.dk,zo=v&&triD(D.cur,v)===q.min?v:q
   q.links=oud.map((n,i)=>({a:[n.s,n.f],b:[n.s,zo[i].f]})).filter(l=>l.a[1]!==l.b[1]);
   D.cur=zo;D.i++;D.path.push(zo);D.som+=q.min;run.dkN=(run.dkN||0)+(ok&&v===zo?1:0);
   const slag=(w,na)=>w.forEach((n,i)=>Au.note(n.midi,na+i*.03,.55));slag(zo,.3);
-  const blijft=her.length?`${her.map(n=>nn(n.midi,D.kf,D.key)).join(' en ')} ${her.length>1?'blijven':'blijft'} liggen.`:`Samen ${q.min} frets.`;
-  let t=msg||(ok&&v!==zo?'Het kan dichterbij, zie de hals.':blijft);if(ok&&v!==zo)q.wait=-1;
-  if(D.i>=D.sch.length){D.path.forEach((w,i)=>slag(w,1.3+i*.8));if(q.wait!==-1)q.wait=5700;if(ok&&v===zo&&!msg)t=`Schema rond, samen ${D.som} frets.`;}
+  const hn=her.map(n=>nn(n.midi,D.kf,D.key)).join(` ${tl('en')} `),blijft=her.length>1?tl`${hn} blijven liggen.`:her.length?tl`${hn} blijft liggen.`:tl`Samen ${q.min} frets.`;
+  let t=msg||(ok&&v!==zo?tl('Het kan dichterbij, zie de hals.'):blijft);if(ok&&v!==zo)q.wait=-1;
+  if(D.i>=D.sch.length){D.path.forEach((w,i)=>slag(w,1.3+i*.8));if(q.wait!==-1)q.wait=5700;if(ok&&v===zo&&!msg)t=tl`Schema rond, samen ${D.som} frets.`;}
   finish(ok,t);}
 function triTap(s,f){const q=run.q,D=run.dk,n=mk(s,f,q.c.r),zeg=t=>{$('prFb').className='fb';$('prFb').textContent=t;};
-  if(s<D.a||s>D.a+2)return zeg(`Blijf op de snaren ${q.snr}.`);
-  if(!F[q.c.q].iv.includes(n.iv)){q.xs.push({s,f});Au.pluck(n.midi);if(q.xs.length>=4)return triEnd(false,null,'Te veel missers.');return drawQ();}
+  if(s<D.a||s>D.a+2)return zeg(tl`Blijf op de snaren ${q.snr}.`);
+  if(!F[q.c.q].iv.includes(n.iv)){q.xs.push({s,f});Au.pluck(n.midi);if(q.xs.length>=4)return triEnd(false,null,tl('Te veel missers.'));return drawQ();}
   zeg('');if(q.p[s]===f)delete q.p[s];else{q.p[s]=f;Au.pluck(n.midi);}
   if(Object.keys(q.p).length===3){const v=q.V.find(w=>w.every(x=>q.p[x.s]===x.f));
-    if(v)return triEnd(!q.xs.length,v,q.xs.length?`${q.xs.length} keer mis getikt.`:'');
-    q.p={};zeg('Goede noten, maar samen geen drieklank. Neem 1, 3 en 5 dicht bij elkaar.');}
+    if(v)return triEnd(!q.xs.length,v,q.xs.length?tl`${q.xs.length} keer mis getikt.`:'');
+    q.p={};zeg(tl('Goede noten, maar samen geen drieklank. Neem 1, 3 en 5 dicht bij elkaar.'));}
   drawQ();}
 /* de zeven akkoorden van een toonsoort, gestapeld uit de ladder zelf; de cijfers: hoofdletter = majeur, klein = mineur, rondje = verminderd */
 function toonAkk(q,key){const lf=q==='min'?'aeo':'ion',iv=F[lf].iv,R=['i','ii','iii','iv','v','vi','vii'];
@@ -780,79 +951,79 @@ const AKN={maj:'',min:'m',dim:'dim'},KLANK=c=>{const b=48+c.r;return[b,...F[c.k]
 const TKEYS={maj:[0,7,2,5,9,4],min:[9,4,2,11,7,0]};
 const DR={
   naam:{n:'Benoem de noot',d:'Eén fret licht op. Welke noot is het?',free:1,make(){const s=rnd(6),f=rnd(13),p=(OPEN[s]+f)%12;
-    return{type:'choice',prompt:'Welke noot is dit?',dots:[{s,f,cls:'tone',ring:'cur'}],choices:NOTE.map((l,i)=>({l,ok:i===p})),after:[{s,f,cls:'ok',label:NOTE[p]}],ek:'n'+p};}},
+    return{type:'choice',prompt:tl('Welke noot is dit?'),dots:[{s,f,cls:'tone',ring:'cur'}],choices:NOTE.map((l,i)=>({l,ok:i===p})),after:[{s,f,cls:'ok',label:NOTE[p]}],ek:'n'+p};}},
   vind:{n:'Vind de noot',d:'Tik een noot op elke plek van de hals. Volg de octaafketting tot het eind.',free:1,make(){const p=wpick([...Array(12).keys()],x=>'n'+x),t=[];
     for(let s=0;s<6;s++)for(let f=0;f<=MAXF;f++)if((OPEN[s]+f)%12===p)t.push({s,f,iv:0,midi:OPEN[s]+f});   // de hele zichtbare hals, zodat de ketting nergens eerder ophoudt dan jij
-    return{type:'tap',prompt:`Tik elke <em>${NOTE[p]}</em> op de hals`,dots:[],targets:t,lab:n=>({s:n.s,f:n.f,cls:'ok',label:NOTE[p]}),ek:'n'+p,inF:(s,f)=>(OPEN[s]+f)%12===p};}},
+    return{type:'tap',prompt:tl`Tik elke ${`<em>${NOTE[p]}</em>`} op de hals`,dots:[],targets:t,lab:n=>({s:n.s,f:n.f,cls:'ok',label:NOTE[p]}),ek:'n'+p,inF:(s,f)=>(OPEN[s]+f)%12===p};}},
   trap:{n:'Benoem de trap',d:'Een noot licht op. Welke trap is het, dus welk nummer vanaf de grondtoon?',make(){const c=qctx(run.fid),cand=c.L.notes.filter(n=>n.iv!==0);
     const n=wpick(cand,x=>c.fid+x.iv),f=F[c.fid];
-    return{type:'choice',prompt:`<em>${kn(c)}</em>, ${c.L.name}: welke trap?`,win:c.L.win,hi:c.L.hi,dots:[...(run.hint?roots(c):[]),{s:n.s,f:n.f,cls:'tone',ring:'cur'}],
+    return{type:'choice',prompt:tl`${wo(c)}: welke trap?`,win:c.L.win,hi:c.L.hi,dots:[...(run.hint?roots(c):[]),{s:n.s,f:n.f,cls:'tone',ring:'cur'}],
       choices:f.iv.filter(iv=>iv!==0).map(iv=>({l:deg(c.fid,iv),ok:iv===n.iv})),after:[...roots(c),nd(n,c.fid,'deg',{ring:'cur'})],ek:c.fid+n.iv,
       why:`${deg(c.fid,n.iv)} = ${nn(n.midi,c.fid,c.root)}`};}},
   zoek:{n:'Zoek de trap',d:'Tik alle noten van één trap, bijvoorbeeld elke 5.',make(){const c=qctx(run.fid),f=F[c.fid];
     const iv=wpick(f.iv.filter(v=>v!==0||!run.hint),x=>c.fid+x),t=c.L.notes.filter(n=>n.iv===iv);
-    return{type:'tap',prompt:`<em>${kn(c)}</em>, ${c.L.name}: tik elke <em>${deg(c.fid,iv)}</em>`,win:c.L.win,hi:c.L.hi,dots:run.hint&&iv!==0?roots(c):[],targets:t,lab:n=>nd(n,c.fid,'deg'),ek:c.fid+iv,inF:(s,f)=>mod(OPEN[s]+f-c.root)===iv};}},
+    return{type:'tap',prompt:tl`${wo(c)}: tik elke ${`<em>${deg(c.fid,iv)}</em>`}`,win:c.L.win,hi:c.L.hi,dots:run.hint&&iv!==0?roots(c):[],targets:t,lab:n=>nd(n,c.fid,'deg'),ek:c.fid+iv,inF:(s,f)=>mod(OPEN[s]+f-c.root)===iv};}},
   bouw:{n:'Bouw de vorm',d:'Lege hals met alleen de grondtonen. Tik de hele vorm uit je hoofd.',make(){const c=qctx(run.fid,true);
-    return{type:'tap',prompt:`Bouw <em>${kn(c)}</em> in ${c.L.name}`,win:c.L.win,hi:c.L.hi,dots:roots(c),targets:c.L.notes.filter(n=>n.iv!==0),lab:n=>nd(n,c.fid,'deg'),ek:c.fid+'b',inF:(s,f)=>F[c.fid].iv.includes(mod(OPEN[s]+f-c.root))};}},
+    return{type:'tap',prompt:tl`Bouw ${`<em>${kn(c)}</em>`} in ${c.L.name}`,win:c.L.win,hi:c.L.hi,dots:roots(c),targets:c.L.notes.filter(n=>n.iv!==0),lab:n=>nd(n,c.fid,'deg'),ek:c.fid+'b',inF:(s,f)=>F[c.fid].iv.includes(mod(OPEN[s]+f-c.root))};}},
   herken:{n:'Welke is dit?',d:'Een patroon zonder labels. Herken het aan de vorm rond de grondtoon.',make(){const g=Object.keys(F).filter(k=>F[k].g===F[run.fid].g&&k!=='chr');
     const fid=wpick(g,x=>'h'+x),c=qctx(fid,true);
-    return{type:'choice',prompt:'Welk patroon is dit? De gouden 1 is de grondtoon.',win:c.L.win,hi:c.L.hi,dots:c.L.notes.map(n=>n.iv===0?nd(n,fid,'deg'):{s:n.s,f:n.f,cls:'tone'}),
+    return{type:'choice',prompt:tl('Welk patroon is dit? De gouden 1 is de grondtoon.'),win:c.L.win,hi:c.L.hi,dots:c.L.notes.map(n=>n.iv===0?nd(n,fid,'deg'):{s:n.s,f:n.f,cls:'tone'}),
       choices:g.map(k=>({l:F[k].n,ok:k===fid})),after:c.L.notes.map(n=>nd(n,fid,'deg',{ring:(F[fid].ch||[]).includes(n.iv)?'ch':null})),ek:'h'+fid,why:`${kn(c)}: ${F[fid].iv.map(iv=>deg(fid,iv)).join(' ')}`};}},
   gnoot:{n:'Speel de noot',d:'De app noemt een noot en een snaar. Speel hem. De microfoon controleert de toon, niet de snaar.',gt:1,free:1,make(){const s=rnd(6),f=1+rnd(11),n={s,f,midi:OPEN[s]+f,iv:0};
-    return{type:'play',loose:1,big:{main:NOTE[n.midi%12],sub:`op de <b>${SNAME[s]}</b>-snaar`,ctx:''},prompt:`Speel <em>${NOTE[n.midi%12]}</em> op de <em>${SNAME[s]}</em>-snaar`,dots:[],seq:[n],lab:x=>({s:x.s,f:x.f,cls:'ok',label:NOTE[x.midi%12]}),ek:'n'+n.midi%12};}},
+    return{type:'play',loose:1,big:{main:NOTE[n.midi%12],sub:tl`op de ${`<b>${SNAME[s]}</b>`}-snaar`,ctx:''},prompt:tl`Speel ${`<em>${NOTE[n.midi%12]}</em>`} op de ${`<em>${SNAME[s]}</em>`}-snaar`,dots:[],seq:[n],lab:x=>({s:x.s,f:x.f,cls:'ok',label:NOTE[x.midi%12]}),ek:'n'+n.midi%12};}},
   gtrap:{n:'Speel de trap',d:'De app noemt een trap en een snaar. Vind hem vanuit de grondtoon. De microfoon controleert de toon, niet de snaar.',gt:1,make(){const c=qctx(run.fid),n=wpick(c.L.notes.filter(x=>x.iv!==0),x=>c.fid+x.iv);
-    return{type:'play',loose:1,big:{main:deg(c.fid,n.iv),sub:`op de <b>${SNAME[n.s]}</b>-snaar`,ctx:`${kn(c)} · ${c.L.name}`,keep:run.hint},prompt:`<em>${kn(c)}</em>, ${c.L.name}: speel de <em>${deg(c.fid,n.iv)}</em> op de <em>${SNAME[n.s]}</em>-snaar`,win:c.L.win,hi:c.L.hi,dots:run.hint?roots(c):[],seq:[n],lab:x=>nd(x,c.fid,'deg'),ek:c.fid+n.iv};}},
+    return{type:'play',loose:1,big:{main:deg(c.fid,n.iv),sub:tl`op de ${`<b>${SNAME[n.s]}</b>`}-snaar`,ctx:`${kn(c)} · ${c.L.name}`,keep:run.hint},prompt:tl`${wo(c)}: speel de ${`<em>${deg(c.fid,n.iv)}</em>`} op de ${`<em>${SNAME[n.s]}</em>`}-snaar`,win:c.L.win,hi:c.L.hi,dots:run.hint?roots(c):[],seq:[n],lab:x=>nd(x,c.fid,'deg'),ek:c.fid+n.iv};}},
   gloop:{n:'Loop de vorm',d:'Speel de vorm noot voor noot omhoog en weer terug. De app volgt je.',gt:1,make(){const c=qctx(run.fid,true);let up=c.L.notes.slice().sort((a,b)=>a.s-b.s||a.f-b.f);
     /* drieklanken op een snaarset: ligging voor ligging in plaats van snaar voor snaar */
     if(run.lens.t==='set'&&F[c.fid].iv.length===3){const ss=[...new Set(up.map(n=>n.s))],by=ss.map(x=>up.filter(n=>n.s===x));
       if(by.every(a=>a.length===by[0].length))up=by[0].flatMap((_,k)=>by.map(a=>a[k]));}
-    return{type:'play',prompt:`Loop <em>${kn(c)}</em> in ${c.L.name}, omhoog en terug`,win:c.L.win,hi:c.L.hi,dots:run.hint?c.L.notes.map(n=>nd(n,c.fid,'deg',{cls:'ghost'})):roots(c),seq:up.concat(up.slice(0,-1).reverse()),guide:run.hint,lab:x=>nd(x,c.fid,'deg'),ek:c.fid+'l'};}},
+    return{type:'play',prompt:tl`Loop ${`<em>${kn(c)}</em>`} in ${c.L.name}, omhoog en terug`,win:c.L.win,hi:c.L.hi,dots:run.hint?c.L.notes.map(n=>nd(n,c.fid,'deg',{cls:'ghost'})):roots(c),seq:up.concat(up.slice(0,-1).reverse()),guide:run.hint,lab:x=>nd(x,c.fid,'deg'),ek:c.fid+'l'};}},
   /* ---- posities verbinden: altijd twee buurposities naast elkaar ---- */
   wissel:{n:'Vormwissel',d:'Een noot in de ene positie is omcirkeld. Tik dezelfde trap in de volgende positie.',fixlens:'pos',make(){const c=pair(run.fid);let n,T,k=0;
     do{n=wpick(c.A.notes,x=>c.fid+x.iv);T=c.B.notes.filter(x=>x.iv===n.iv&&!(x.s===n.s&&x.f===n.f));}while(!T.length&&++k<40);
     const seen=new Set([key(n),...T.map(key)]),rs=[];for(const x of c.A.notes.concat(c.B.notes))if(x.iv===0&&!seen.has(key(x))){seen.add(key(x));rs.push(nd(x,c.fid,'deg'));}
-    return{type:'tap',prompt:`<em>${kn(c)}</em>: tik elke <em>${deg(c.fid,n.iv)}</em> in positie ${c.i+2}`,wins:c.wins,win:c.B.win,hi:c.hi,dots:rs.concat([nd(n,c.fid,'deg',{ring:'cur'})]),
+    return{type:'tap',prompt:tl`${`<em>${kn(c)}</em>`}: tik elke ${`<em>${deg(c.fid,n.iv)}</em>`} in positie ${c.i+2}`,wins:c.wins,win:c.B.win,hi:c.hi,dots:rs.concat([nd(n,c.fid,'deg',{ring:'cur'})]),
       targets:T,lab:x=>nd(x,c.fid,'deg'),ek:c.fid+n.iv,inF:(s,f)=>mod(OPEN[s]+f-c.root)===n.iv};}},
   gwissel:{n:'Positiewissel',d:'Loop de ene positie omhoog en de volgende positie omlaag. De app volgt je.',gt:1,fixlens:'pos',make(){const c=pair(run.fid);
     const up=c.A.notes.slice().sort((a,b)=>a.s-b.s||a.f-b.f),dn=c.B.notes.slice().sort((a,b)=>b.s-a.s||b.f-a.f),seen=new Set(),all=[];
     for(const x of c.A.notes.concat(c.B.notes))if(!seen.has(key(x))){seen.add(key(x));all.push(x);}
-    return{type:'play',prompt:`<em>${kn(c)}</em>: positie ${c.i+1} omhoog, positie ${c.i+2} omlaag`,wins:c.wins,hi:c.hi,dots:run.hint?all.map(x=>nd(x,c.fid,'deg',{cls:'ghost'})):all.filter(x=>x.iv===0).map(x=>nd(x,c.fid,'deg')),
+    return{type:'play',prompt:tl`${`<em>${kn(c)}</em>`}: positie ${c.i+1} omhoog, positie ${c.i+2} omlaag`,wins:c.wins,hi:c.hi,dots:run.hint?all.map(x=>nd(x,c.fid,'deg',{cls:'ghost'})):all.filter(x=>x.iv===0).map(x=>nd(x,c.fid,'deg')),
       seq:up.concat(dn[0].midi===up[up.length-1].midi?dn.slice(1):dn),guide:run.hint,lab:x=>nd(x,c.fid,'deg'),ek:c.fid+'w'};}},
   /* ---- de akkoorden van een toonsoort: de toonsoort blijft de hele ronde gelijk, zodat je hem leert kennen ---- */
   toon:{n:'Akkoorden in de toonsoort',d:'Welk akkoord is de IV in G majeur? Leer welke zeven akkoorden bij elkaar horen.',nolens:1,make(){const q=dkFid(run.fid);
     if(!run.tk){run.tk={key:run.rk?(level('toon|'+q+'|all')<2?pick(TKEYS[q]):rnd(12)):cfg.root,last:null,lk:null};}
-    const T=run.tk,A=toonAkk(q,T.key),ts=`${rn(T.key,q==='min'?'aeo':'ion')} ${q==='min'?'mineur':'majeur'}`,ek=c=>'toon'+q+c.i;
-    let c,k;do{c=wpick(A,ek);}while(c.i===T.last);T.last=c.i;do{k=['akk','akk','cijfer','vreemd'][rnd(4)];}while(k==='vreemd'&&T.lk==='vreemd');T.lk=k;
-    const zin=`${c.num} in ${ts} is ${c.n} (${c.noten}).`,big=(main,sub,md,sd)=>({always:1,ctx:ts,main,sub,mainDone:md,subDone:sd});
+    const K=run.tk,A=toonAkk(q,K.key),tn=rn(K.key,q==='min'?'aeo':'ion'),ts=q==='min'?tl`${tn} mineur`:tl`${tn} majeur`,ek=c=>'toon'+q+c.i;
+    let c,k;do{c=wpick(A,ek);}while(c.i===K.last);K.last=c.i;do{k=['akk','akk','cijfer','vreemd'][rnd(4)];}while(k==='vreemd'&&K.lk==='vreemd');K.lk=k;
+    const zin=tl`${c.num} in ${ts} is ${c.n} (${c.noten}).`,big=(main,sub,md,sd)=>({always:1,ctx:ts,main,sub,mainDone:md,subDone:sd});
     if(k==='vreemd'){/* een akkoord met de goede grondtoon maar de verkeerde soort. In mineur niet op de v: die speel je vaak majeur */
       if(q==='min'&&c.i===4)c=A[3];const fout=c.k==='min'?'maj':'min',nm=c.basis+AKN[fout],rest=A.filter(x=>x!==c).sort(()=>Math.random()-.5).slice(0,3),ch=rest.map(x=>({l:x.n,ok:false})).concat([{l:nm,ok:true}]).sort((a,b)=>a.l<b.l?-1:1);
-      return{type:'choice',prompt:`<em>${ts}</em>: welk akkoord hoort er niet bij?`,dots:[],ek:ek(c),choices:ch,klank:KLANK(c),big:big('?','Welk akkoord hoort er niet bij?',nm,`hoort er niet bij: in ${ts} is het <b>${c.n}</b>`),why:zin};}
-    if(k==='cijfer')return{type:'choice',prompt:`<em>${ts}</em>: welk cijfer heeft ${c.n}?`,dots:[],ek:ek(c),choices:A.map(x=>({l:x.num,ok:x===c})),klank:KLANK(c),big:big(c.n,'Welk cijfer heeft dit akkoord?',c.num,`<b>${c.n}</b> is de ${c.num} van ${ts}`),why:zin};
-    return{type:'choice',prompt:`<em>${ts}</em>: welk akkoord is de ${c.num}?`,dots:[],ek:ek(c),choices:A.slice().sort((a,b)=>a.n<b.n?-1:1).map(x=>({l:x.n,ok:x===c})),klank:KLANK(c),big:big(c.num,'Welk akkoord is dit?',c.n,`de ${c.num} van ${ts}: <b>${c.noten}</b>`),why:zin};}},
+      return{type:'choice',prompt:tl`${`<em>${ts}</em>`}: welk akkoord hoort er niet bij?`,dots:[],ek:ek(c),choices:ch,klank:KLANK(c),big:big('?',tl('Welk akkoord hoort er niet bij?'),nm,tl`hoort er niet bij: in ${ts} is het ${`<b>${c.n}</b>`}`),why:zin};}
+    if(k==='cijfer')return{type:'choice',prompt:tl`${`<em>${ts}</em>`}: welk cijfer heeft ${c.n}?`,dots:[],ek:ek(c),choices:A.map(x=>({l:x.num,ok:x===c})),klank:KLANK(c),big:big(c.n,tl('Welk cijfer heeft dit akkoord?'),c.num,tl`${`<b>${c.n}</b>`} is de ${c.num} van ${ts}`),why:zin};
+    return{type:'choice',prompt:tl`${`<em>${ts}</em>`}: welk akkoord is de ${c.num}?`,dots:[],ek:ek(c),choices:A.slice().sort((a,b)=>a.n<b.n?-1:1).map(x=>({l:x.n,ok:x===c})),klank:KLANK(c),big:big(c.num,tl('Welk akkoord is dit?'),c.n,tl`de ${c.num} van ${ts}: ${`<b>${c.noten}</b>`}`),why:zin};}},
   /* ---- drieklanken over een schema: van elk akkoord naar de dichtstbijzijnde ligging van het volgende ---- */
   dicht:{n:'Dichtstbijzijnde drieklank',d:'Loop een akkoordenschema door. Tik van elk volgend akkoord de drieklank die het dichtst bij je hand ligt.',fixlens:'set',make(){
     if(!run.dk||run.dk.i>=run.dk.sch.length)run.dk=dkNew();const D=run.dk,c=D.ch[(D.i+1)%D.ch.length],V=triV(c.r,c.q,D.a),ds=V.map(v=>triD(D.cur,v)),min=Math.min(...ds),snr=SNAME.slice(D.a,D.a+3).join('-');
     const strip=D.ch.map((x,j)=>j===(D.i+1)%D.ch.length?`<em>${x.n}</em>`:x.n).join(' – '),noten=F[c.q].iv.map(v=>nn(c.r+v,D.kf,D.key)).join(' ');
     return{type:'tri',c,V,min,best:V.filter((_,j)=>ds[j]===min),p:{},snr,win:null,hi:MAXF,
-      prompt:`${strip}<span class="muted">, snaren ${snr}</span><br>Je ligt op ${D.ch[D.i].n}. Tik de dichtstbijzijnde <em>${c.n}</em>${run.hint?` <span class="muted">(${noten})</span>`:''}`,
+      prompt:`${strip}<span class="muted">, ${tl`snaren ${snr}`}</span><br>${tl`Je ligt op ${D.ch[D.i].n}. Tik de dichtstbijzijnde ${`<em>${c.n}</em>`}`}${run.hint?` <span class="muted">(${noten})</span>`:''}`,
       dots:D.cur.map(n=>({s:n.s,f:n.f,cls:'tone',label:nn(n.midi,D.kf,D.key)}))};}},
   /* ---- op gehoor: de toonsoort staat de hele ronde vast, zodat je trappen leert horen en geen losse afstanden ---- */
   hoor:{n:'Hoor de trap',d:'De toonsoort klinkt, daarna één noot. Welke trap hoor je? Alleen luisteren, geen gitaar nodig.',ear:1,nolens:1,make(){const e=run.ear,f=F[run.fid];
     let iv;do{iv=wpick(f.iv,x=>'e'+run.fid+x);}while(f.iv.length>2&&iv===e.last);e.last=iv;
     const m=60+mod(e.root)+iv+(iv===0&&Math.random()<.4?12:0),c={root:e.root,fid:run.fid};
-    return{type:'choice',prompt:`<em>${kn(c)}</em>: welke trap hoor je?`,dots:[],play:[m],ek:'e'+run.fid+iv,
-      big:{always:1,ctx:kn(c),main:'?',sub:'Welke trap hoor je?',mainDone:deg(run.fid,iv),subDone:`de ${deg(run.fid,iv)} van ${rn(e.root,run.fid)} is <b>${nn(e.root+iv,run.fid,e.root)}</b>`},
+    return{type:'choice',prompt:tl`${`<em>${kn(c)}</em>`}: welke trap hoor je?`,dots:[],play:[m],ek:'e'+run.fid+iv,
+      big:{always:1,ctx:kn(c),main:'?',sub:tl('Welke trap hoor je?'),mainDone:deg(run.fid,iv),subDone:tl`de ${deg(run.fid,iv)} van ${rn(e.root,run.fid)} is ${`<b>${nn(e.root+iv,run.fid,e.root)}</b>`}`},
       choices:f.iv.map(v=>({l:deg(run.fid,v),ok:v===iv}))};}},
   hvind:{n:'Hoor en vind',d:'Je hoort de omcirkelde grondtoon en daarna een noot uit de positie. Wijs die noot aan. De eerste tik telt.',ear:1,make(){const c=qctx(run.fid,true),e=run.ear;
     let n;do{n=wpick(c.L.notes,x=>'e'+c.fid+x.iv);}while(c.L.notes.length>2&&n.midi===e.last);e.last=n.midi;
     const ref=refRoot(c,n);
-    return{type:'tap',one:1,prompt:`<em>${kn(c)}</em>, ${c.L.name}: tik de noot die na de omcirkelde grondtoon klinkt`,win:c.L.win,hi:c.L.hi,dots:earDots(c,n,ref),ref,
-      targets:[n],lab:x=>nd(x,c.fid,'deg'),play:ref?[ref.midi,n.midi]:[n.midi],ek:'e'+c.fid+n.iv,why:`Het was de ${deg(c.fid,n.iv)} (${nn(n.midi,c.fid,c.root)}).`};}},
+    return{type:'tap',one:1,prompt:tl`${wo(c)}: tik de noot die na de omcirkelde grondtoon klinkt`,win:c.L.win,hi:c.L.hi,dots:earDots(c,n,ref),ref,
+      targets:[n],lab:x=>nd(x,c.fid,'deg'),play:ref?[ref.midi,n.midi]:[n.midi],ek:'e'+c.fid+n.iv,why:tl`Het was de ${deg(c.fid,n.iv)} (${nn(n.midi,c.fid,c.root)}).`};}},
   hspeel:{n:'Hoor en speel',d:'Je hoort een grondtoon en daarna een noot uit de positie. Speel die noot na op de gitaar; zoeken op gehoor mag.',ear:1,gt:1,make(){const c=qctx(run.fid,true),e=run.ear;
     let n;do{n=wpick(c.L.notes,x=>'e'+c.fid+x.iv);}while(c.L.notes.length>2&&n.midi===e.last);e.last=n.midi;
     const ref=refRoot(c,n);
-    return{type:'play',prompt:`<em>${kn(c)}</em>, ${c.L.name}: speel de noot na die op de omcirkelde grondtoon volgt`,win:c.L.win,hi:c.L.hi,dots:run.hint?earDots(c,n,ref):[],ref,
-      big:{ctx:`${kn(c)} · ${c.L.name}`,main:'?',sub:'Eerst de grondtoon, dan de noot. Speel de noot na.',mainDone:deg(c.fid,n.iv),subDone:`de ${deg(c.fid,n.iv)} is <b>${nn(n.midi,c.fid,c.root)}</b>`,keep:run.hint},
+    return{type:'play',prompt:tl`${wo(c)}: speel de noot na die op de omcirkelde grondtoon volgt`,win:c.L.win,hi:c.L.hi,dots:run.hint?earDots(c,n,ref):[],ref,
+      big:{ctx:`${kn(c)} · ${c.L.name}`,main:'?',sub:tl('Eerst de grondtoon, dan de noot. Speel de noot na.'),mainDone:deg(c.fid,n.iv),subDone:tl`de ${deg(c.fid,n.iv)} is ${`<b>${nn(n.midi,c.fid,c.root)}</b>`}`,keep:run.hint},
       seq:[n],lab:x=>nd(x,c.fid,'deg'),play:ref?[ref.midi,n.midi]:[n.midi],ek:'e'+c.fid+n.iv};}},
   jam:{n:'Landen op de drone',d:'Vrij spelen over een drone. De app toont live welke trap je speelt en geeft landingsdoelen.',gt:1,jam:1}
 };
@@ -868,21 +1039,21 @@ function renderSetup(){
   $('prList').hidden=cfgOpen;$('prCfg').hidden=!cfgOpen;
   if(!cfgOpen){renderCtx($('prCtx0'),true);
     const grp=[['Op scherm',k=>!DR[k].gt&&!DR[k].ear],['Op gehoor',k=>DR[k].ear],['Op gitaar',k=>DR[k].gt&&!DR[k].ear]];
-    $('prEx').innerHTML=grp.map(([t,fn])=>`<div class="exgrp"><span class="lbl">${t}</span><div class="exlist">${Object.keys(DR).filter(fn).map(k=>`<div class="exwrap"><button class="excard" data-ex="${k}">${DR[k].ear&&DR[k].gt?'<span class="tag">met gitaar</span>':''}<b>${DR[k].n}</b><span>${DR[k].d}</span></button><button class="exgear" data-gear="${k}" aria-label="${DR[k].n} instellen" title="Instellen">${GEAR}</button></div>`).join('')}</div></div>`).join('');
+    $('prEx').innerHTML=grp.map(([t,fn])=>`<div class="exgrp"><span class="lbl">${tl(t)}</span><div class="exlist">${Object.keys(DR).filter(fn).map(k=>`<div class="exwrap"><button class="excard" data-ex="${k}">${DR[k].ear&&DR[k].gt?`<span class="tag">${tl('met gitaar')}</span>`:''}<b>${DR[k].n}</b><span>${DR[k].d}</span></button><button class="exgear" data-gear="${k}" aria-label="${tl`${DR[k].n} instellen`}" title="${tl('Instellen')}">${GEAR}</button></div>`).join('')}</div></div>`).join('');
     return;}
   $('prName').textContent=DR[ui.drill].n;$('prDesc').textContent=DR[ui.drill].d;
   const dk=ui.drill==='dicht'||ui.drill==='toon';if(dk){cfg.fid=dkFid(cfg.fid);if(ui.drill==='dicht'&&cfg.lens.t!=='set')cfg.lens={t:'set',i:3};}
   renderCtx($('prCtx'),false,dk);$('prCtx').hidden=!!DR[ui.drill].free;$('prCtx').classList.toggle('nolens',!!(DR[ui.drill].nolens||DR[ui.drill].fixlens)&&!dk);
-  $('prHow').innerHTML=`<span class="lbl">Zo pak je het aan</span><p class="small">${HOW[ui.drill]}</p>`;
+  $('prHow').innerHTML=`<span class="lbl">${tl('Zo pak je het aan')}</span><p class="small">${HOW[ui.drill]}</p>`;
   $('prRk').checked=ui.rk;$('prRp').checked=ui.rp;$('prHint').checked=ui.hint;$('prAuto').checked=ui.auto;
   const d=DR[ui.drill];$('prRk').parentElement.hidden=!!d.free||!!d.jam;$('prRp').parentElement.hidden=!!d.free||!!d.jam||(!d.fixlens&&!lensCount[cfg.lens.t]);
   $('prHint').parentElement.hidden=!['trap','zoek','gtrap','gloop','hspeel','gwissel','dicht'].includes(ui.drill);
-  $('prHint').nextSibling.textContent=ui.drill==='dicht'?' Akkoordnoten tonen':' Grondtonen tonen';$('prRp').nextSibling.textContent=ui.drill==='dicht'?' App kiest de snaren':' Willekeurige positie';
-  $('prRp').parentElement.hidden=$('prRp').parentElement.hidden||!!d.nolens;$('prRk').nextSibling.textContent=d.ear||ui.drill==='toon'?' Willekeurige toonsoort per ronde':' Willekeurige toonsoort';
+  $('prHint').nextSibling.textContent=' '+tl(ui.drill==='dicht'?'Akkoordnoten tonen':'Grondtonen tonen');$('prRp').nextSibling.textContent=' '+tl(ui.drill==='dicht'?'App kiest de snaren':'Willekeurige positie');
+  $('prRp').parentElement.hidden=$('prRp').parentElement.hidden||!!d.nolens;$('prRk').nextSibling.textContent=' '+tl(d.ear||ui.drill==='toon'?'Willekeurige toonsoort per ronde':'Willekeurige toonsoort');
   /* wat de app zelf loot, hoef je niet te kiezen */
   const wide=$('prCtx').querySelectorAll('.wide');wide[0].hidden=!d.jam&&ui.rk;if(wide[1])wide[1].hidden=!$('prRp').parentElement.hidden&&ui.rp;
   $('prRepsRow').hidden=!!d.jam;$('prReps').innerHTML=repsOf(ui.drill).map(n=>`<button class="chip k" data-reps="${n}" aria-pressed="${ROUND(ui.drill)===n}">${n}</button>`).join('');
-  $('prSum').textContent=d.jam?'Geen ronde: speel zo lang je wilt.':`Ronde van ${ROUND(ui.drill)}. Richttijd: ongeveer ${LIM[ui.drill]} s per ${['naam','trap','herken','hoor','toon'].includes(ui.drill)?'antwoord':'noot'}.`+(d.ear?' Zet je geluid aan; een koptelefoon werkt het best.':'');}
+  $('prSum').textContent=d.jam?tl('Geen ronde: speel zo lang je wilt.'):(['naam','trap','herken','hoor','toon'].includes(ui.drill)?tl`Ronde van ${ROUND(ui.drill)}. Richttijd: ongeveer ${komma(LIM[ui.drill])} s per antwoord.`:tl`Ronde van ${ROUND(ui.drill)}. Richttijd: ongeveer ${komma(LIM[ui.drill])} s per noot.`)+(d.ear?' '+tl('Zet je geluid aan; een koptelefoon werkt het best.'):'');}
 $('prEx').addEventListener('click',e=>{const g=e.target.closest('[data-gear]'),b=e.target.closest('[data-ex]');back='oef';ses=null;
   if(g){ui.drill=g.dataset.gear;saveCfg();openCfg();}
   else if(b){ui.drill=b.dataset.ex;saveCfg();Au.ensure();startRound();}});
@@ -918,8 +1089,8 @@ function startRound(n){
   if(d.jam)startJam();else nextQ();}
 /* laat de vraag horen; de microfoon luistert pas weer als het voorbeeld is uitgeklonken */
 function earPlay(na){const q=run.q;if(!q||!q.play)return;const eind=Au.seq(q.play,.45,na||0);run.muteUntil=performance.now()+(eind+.9)*1000;return eind;}
-function meta(){const d=DR[run.drill];$('prMeta').innerHTML=`${ses?`Sessie, onderdeel ${ses.i+1} · `:''}<b style="color:var(--fg)">${d.n}</b>${d.free?'':' · '+esc(matN(run.drill,run.fid))+(d.nolens||d.fixlens?'':' · '+LENSK[run.lens.t])}`;
-  $('prPips').innerHTML=d.jam?'':run.n>12?`<b style="color:var(--fg);font-variant-numeric:tabular-nums">${Math.min(run.i+1,run.n)} / ${run.n}</b><span class="muted">&nbsp;· ${run.res.filter(r=>r.ok).length} goed</span>`:Array.from({length:run.n},(_,i)=>`<span class="pip ${i<run.res.length?(run.res[i].ok?'ok':'no'):i===run.i?'now':''}"></span>`).join('');}
+function meta(){const d=DR[run.drill];$('prMeta').innerHTML=`${ses?tl`Sessie, onderdeel ${ses.i+1}`+' · ':''}<b style="color:var(--fg)">${d.n}</b>${d.free?'':' · '+esc(matN(run.drill,run.fid))+(d.nolens||d.fixlens?'':' · '+LENSK[run.lens.t])}`;
+  $('prPips').innerHTML=d.jam?'':run.n>12?`<b style="color:var(--fg);font-variant-numeric:tabular-nums">${Math.min(run.i+1,run.n)} / ${run.n}</b><span class="muted">&nbsp;· ${tl`${run.res.filter(r=>r.ok).length} goed`}</span>`:Array.from({length:run.n},(_,i)=>`<span class="pip ${i<run.res.length?(run.res[i].ok?'ok':'no'):i===run.i?'now':''}"></span>`).join('');}
 function nextQ(){
   clearTimeout(run.tm);if(run.dk||run.tk)Au.hush();if(run.i>=run.n)return finishRound();
   const q=run.q=DR[run.drill].make();q.found=new Set();q.xs=[];q.idx=0;q.done=false;run.t0=q.born=performance.now();
@@ -945,15 +1116,15 @@ function finish(ok,msg){const q=run.q;if(q.done)return;q.done=true;q.okEnd=ok;
   /* het eerste antwoord van een ronde wordt niet geklokt: dan ben je je telefoon nog aan het draaien of je aan het oriënteren */
   const klok=run.i>0;run.res.push({ok,ms:klok?ms:null});rec(run.key,ok,klok?ms:-1);if(q.ek){mark(q.ek,ok);save();}
   run.i++;meta();drawQ();$('prShow').hidden=true;
-  const L=limOf(run.key),sec=(ms/1000).toFixed(1).replace('.',','),unit=per>1||q.type!=='choice'?' per noot':'';
+  const L=limOf(run.key),sec=komma((ms/1000).toFixed(1));
   const fb=$('prFb');fb.className='fb '+(ok?'ok':'no');
-  fb.textContent=(ok?(klok&&q.type!=='tri'?`Goed · ${sec} s${unit}. `:'Goed. '):'Niet goed. ')+(msg||q.why||'');fb.title=fb.textContent;
+  fb.textContent=(ok?(klok&&q.type!=='tri'?(per>1||q.type!=='choice'?tl`Goed · ${sec} s per noot. `:tl`Goed · ${sec} s. `):tl('Goed. ')):tl('Niet goed. '))+(msg||q.why||'');fb.title=fb.textContent;
   if(q.klank)q.klank.forEach((m,i)=>Au.note(m,.05+i*.03,.5));
   if(q.play&&!ok){Au.hush();const T=60+mod(run.ear.root);earPlay(.25);if(!q.ref)Au.note(T,.25+q.play.length*.45+.35,.7);}   // fout: nog eens de noot, dan de grondtoon
-  if(ok&&ui.auto&&q.wait!==-1){run.tm=setTimeout(nextQ,q.wait?q.wait:q.type==='tri'?1900:q.play?1100:q.klank?1500:q.type==='choice'?800:1300);if(!q.wait)return;}$('prNext').hidden=false;$('prNext').textContent=run.i>=run.n?'Afronden':'Volgende';}
+  if(ok&&ui.auto&&q.wait!==-1){run.tm=setTimeout(nextQ,q.wait?q.wait:q.type==='tri'?1900:q.play?1100:q.klank?1500:q.type==='choice'?800:1300);if(!q.wait)return;}$('prNext').hidden=false;$('prNext').textContent=tl(run.i>=run.n?'Afronden':'Volgende');}
 $('prChoices').addEventListener('click',e=>{const b=e.target.closest('[data-c]'),q=run.q;if(!b||!q||q.done)return;
   const c=q.choices[+b.dataset.c];[...$('prChoices').children].forEach((el,i)=>{el.disabled=true;if(q.choices[i].ok)el.classList.add('ok');});
-  if(!c.ok)b.classList.add('no');finish(c.ok,c.ok?'':'Het was '+q.choices.find(x=>x.ok).l+'. '+(q.why||''));});
+  if(!c.ok)b.classList.add('no');finish(c.ok,c.ok?'':tl`Het was ${q.choices.find(x=>x.ok).l}. `+(q.why||''));});
 onTap($('prBoard'),(s,f)=>{if(!run.active)return;if(run.jam)return heard(OPEN[s]+f,s,f);const q=run.q;if(!q||q.done)return;
   if(performance.now()-q.born<450)return;   // een tik die nog bij de vorige vraag hoorde
   if(q.type==='tri')return triTap(s,f);
@@ -961,10 +1132,10 @@ onTap($('prBoard'),(s,f)=>{if(!run.active)return;if(run.jam)return heard(OPEN[s]
     /* dezelfde toonhoogte op een andere snaar binnen het venster telt als die noot */
     if(!t&&q.win&&f>=q.win.start&&f<=q.win.end)t=q.targets.find(n=>n.midi===OPEN[s]+f&&!q.found.has(key(n)));
     /* een juiste noot buiten deze vorm is geen fout */
-    if(!t&&q.inF&&q.inF(s,f)&&!q.dots.some(d=>d.s===s&&d.f===f)){const fb=$('prFb');fb.className='fb';fb.textContent='Die noot klopt, maar valt buiten deze vorm. Hij telt niet mee.';return;}
-    if(q.one){Au.hush();if(t){q.found.add(key(t));Au.note(t.midi);return finish(true,nd(t,run.fid,'deg').label?`De ${q.lab(t).label}.`:'');}q.xs.push({s,f});return finish(false,q.why);}
-    if(t){if(q.found.has(key(t)))return;q.found.add(key(t));Au.pluck(t.midi);if(q.found.size===q.targets.length)return finish(q.xs.length===0,q.xs.length?`${q.xs.length} keer mis getikt.`:'');}
-    else if(!q.dots.some(d=>d.s===s&&d.f===f)){q.xs.push({s,f});if(q.xs.length>=4)return finish(false,'Te veel missers.');}
+    if(!t&&q.inF&&q.inF(s,f)&&!q.dots.some(d=>d.s===s&&d.f===f)){const fb=$('prFb');fb.className='fb';fb.textContent=tl('Die noot klopt, maar valt buiten deze vorm. Hij telt niet mee.');return;}
+    if(q.one){Au.hush();if(t){q.found.add(key(t));Au.note(t.midi);return finish(true,nd(t,run.fid,'deg').label?tl`De ${q.lab(t).label}.`:'');}q.xs.push({s,f});return finish(false,q.why);}
+    if(t){if(q.found.has(key(t)))return;q.found.add(key(t));Au.pluck(t.midi);if(q.found.size===q.targets.length)return finish(q.xs.length===0,q.xs.length?tl`${q.xs.length} keer mis getikt.`:'');}
+    else if(!q.dots.some(d=>d.s===s&&d.f===f)){q.xs.push({s,f});if(q.xs.length>=4)return finish(false,tl('Te veel missers.'));}
     drawQ();}
   else if(q.type==='play')heard(OPEN[s]+f,s,f);});
 /* een noot gehoord (microfoon) of getikt (s,f bekend) */
@@ -974,29 +1145,29 @@ function heard(midi,s,f){if(!run.active)return;if(s==null&&performance.now()<run
   if(s!=null)hit=q.loose?(s===t.s&&mod(midi-t.midi)===0):midi===t.midi;
   else hit=midi===t.midi;   // de microfoon moet de juiste toon in het juiste octaaf horen
   if(!hit){if(s!=null){q.xs.push({s,f});drawQ();}return;}
-  if(s!=null)Au.pluck(midi);q.idx++;if(q.idx>=q.seq.length)return finish(q.xs.length===0,q.seq.length>1?`${((performance.now()-run.t0)/1000).toFixed(1)} s voor ${q.seq.length} noten.`:'');
+  if(s!=null)Au.pluck(midi);q.idx++;if(q.idx>=q.seq.length)return finish(q.xs.length===0,q.seq.length>1?tl`${komma(((performance.now()-run.t0)/1000).toFixed(1))} s voor ${q.seq.length} noten.`:'');
   drawQ();}
 $('prNext').onclick=nextQ;
 $('earAgain').onclick=()=>{if(run.active&&run.q){Au.hush();earPlay(0);}};
 $('earRoot').onclick=()=>{if(run.active&&run.ear){Au.note(run.q&&run.q.ref?run.q.ref.midi:60+mod(run.ear.root),0,.8);run.muteUntil=performance.now()+1500;}};
-$('prShow').onclick=()=>run.q.type==='tri'?triEnd(false,null,'Dit is de kortste weg.'):finish(false,'Dit is het antwoord.');
+$('prShow').onclick=()=>run.q.type==='tri'?triEnd(false,null,tl('Dit is de kortste weg.')):finish(false,tl('Dit is het antwoord.'));
 $('prStop').onclick=()=>{ses=null;stopRun();goBack();};
 $('dNext').onclick=()=>{if(ses)sesGo();};
 $('sesStart').onclick=sesStartNow;
 $('sesGt').onchange=e=>{ui.sesGt=e.target.checked;saveCfg();};
-function stopRun(keepMic){clearTimeout(run.tm);clearInterval(run.jt);run.active=false;run.jam=null;Au.stopDrone();Au.hush();if(!keepMic){Mic.stop();mode('setup');}$('droneBtn').classList.remove('on');$('droneBtn').textContent='Drone aan';}
+function stopRun(keepMic){clearTimeout(run.tm);clearInterval(run.jt);run.active=false;run.jam=null;Au.stopDrone();Au.hush();if(!keepMic){Mic.stop();mode('setup');}$('droneBtn').classList.remove('on');$('droneBtn').textContent=tl('Drone aan');}
 function finishRound(){const ok=run.res.filter(r=>r.ok).length,tm=run.res.filter(r=>r.ms!=null),avg=tm.length?tm.reduce((a,r)=>a+r.ms,0)/tm.length/1000:null,L=limOf(run.key);
-  const unit=['tap','play','tri'].includes(run.q.type)?'noot':'antwoord',voor=run.lv0||0;
+  const perNoot=['tap','play','tri'].includes(run.q.type),voor=run.lv0||0;
   review(run.key,ok/run.res.length);
-  stopRun(true);mode('done');$('dPad').textContent=back==='les'?'Terug naar de uitleg':'Naar het leerpad';$('dScore').textContent=`${ok} / ${run.res.length}`;
+  stopRun(true);mode('done');$('dPad').textContent=tl(back==='les'?'Terug naar de uitleg':'Naar het leerpad');$('dScore').textContent=`${ok} / ${run.res.length}`;
   const r=store.rev[run.key],na=level(run.key);
-  $('dText').textContent=(run.drill==='dicht'?`${run.dkN} van de ${run.res.length} keer koos je meteen de kortste weg. `:'')+(avg==null?'':`Gemiddeld ${avg.toFixed(1).replace('.',',')} s per ${unit} (richttijd ${L/1000} s), het eerste antwoord niet meegeteld. `)+`Niveau: ${LVL[na].toLowerCase()}${na>voor?', een stap omhoog':''}.`+(r?` Komt terug over ${r.due-dayNo()} ${r.due-dayNo()===1?'dag':'dagen'}.`:'');
+  $('dText').textContent=(run.drill==='dicht'?tl`${run.dkN} van de ${run.res.length} keer koos je meteen de kortste weg. `:'')+(avg==null?'':perNoot?tl`Gemiddeld ${komma(avg.toFixed(1))} s per noot (richttijd ${komma(L/1000)} s), het eerste antwoord niet meegeteld. `:tl`Gemiddeld ${komma(avg.toFixed(1))} s per antwoord (richttijd ${komma(L/1000)} s), het eerste antwoord niet meegeteld. `)+(na>voor?tl`Niveau: ${LVL[na].toLowerCase()}, een stap omhoog.`:tl`Niveau: ${LVL[na].toLowerCase()}.`)+(r?' '+(r.due-dayNo()===1?tl`Komt terug over ${1} dag.`:tl`Komt terug over ${r.due-dayNo()} dagen.`):'');
   sesAfter(ok,run.res.length);}
 $('dAgain').onclick=()=>startRound();$('dSetup').onclick=()=>show('oef');$('dCfg').onclick=()=>{ses=null;Mic.stop();openCfg();};$('dPad').onclick=()=>{if(back==='oef')show('pad');else goBack();};
 $('prStart').onclick=()=>{Au.ensure();ses=null;startRound();};
 $('micBtn').onclick=()=>Mic.on?Mic.stop():Mic.start();
 $('micGate').value=ui.gate;$('micGate').oninput=e=>{ui.gate=+e.target.value;saveCfg();};
-$('droneBtn').onclick=()=>{const b=$('droneBtn');if(Au.dr){Au.stopDrone();b.classList.remove('on');b.textContent='Drone aan';}else{Au.drone(run.jam.c.root);b.classList.add('on');b.textContent='Drone uit';}};
+$('droneBtn').onclick=()=>{const b=$('droneBtn');if(Au.dr){Au.stopDrone();b.classList.remove('on');b.textContent=tl('Drone aan');}else{Au.drone(run.jam.c.root);b.classList.add('on');b.textContent=tl('Drone uit');}};
 document.addEventListener('keydown',e=>{if($('v-oef').hidden||$('prRun').hidden)return;
   if(e.key===' '&&!$('prNext').hidden){e.preventDefault();nextQ();}
   if((e.key==='r'||e.key==='R')&&!$('earAgain').hidden)$('earAgain').click();
@@ -1005,15 +1176,15 @@ document.addEventListener('keydown',e=>{if($('v-oef').hidden||$('prRun').hidden)
 /* ---- jam: drone, live trap, landingsdoelen ---- */
 function startJam(){$('prBig').hidden=true;$('prBoard').hidden=false;$('prRun').classList.remove('bigonly','bigboth');const root=cfg.root,fid=run.fid,L=getLens(fid,root,run.lens);
   run.jam={c:{root,fid,L},hits:0,inn:0,out:0,live:null,t0:performance.now()};
-  $('prPrompt').innerHTML=`<em>${rn(root,fid)} ${F[fid].n.toLowerCase()}</em>, ${L.name}. Zet de drone aan en speel. Land op het doel en houd de noot even vast; erlangs lopen telt niet.`;
+  $('prPrompt').innerHTML=tl`${`<em>${rn(root,fid)} ${klein(F[fid].n)}</em>`}, ${L.name}. Zet de drone aan en speel. Land op het doel en houd de noot even vast; erlangs lopen telt niet.`;
   $('prFb').textContent='';$('prShow').hidden=true;$('prNext').hidden=true;$('lvDeg').textContent='–';meta();jamTarget();jamDraw();
-  $('micMsg').textContent='Drone via de speaker stoort de microfoon. Gebruik een koptelefoon, of neem een drone op met je looper.';
+  $('micMsg').textContent=tl('Drone via de speaker stoort de microfoon. Gebruik een koptelefoon, of neem een drone op met je looper.');
   clearInterval(run.jt);run.jt=setInterval(()=>{if(run.jam)jamStat();},1000);}
 function jamTarget(){const j=run.jam,f=F[j.c.fid],pool=f.iv.filter(iv=>iv!==j.target&&!(j.c.fid==='blues'&&iv===6));   // op de bluesnoot land je niet
   j.target=wpick(pool,x=>j.c.fid+x);j.tt=performance.now();
   $('lvTarget').textContent=deg(j.c.fid,j.target);jamStat();}
 function jamStat(){const j=run.jam,s=Math.floor((performance.now()-j.t0)/1000);
-  $('lvStat').innerHTML=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} gespeeld · ${j.hits} landingen · ${j.inn} noten in de ladder, ${j.out} erbuiten`;}
+  $('lvStat').innerHTML=tl`${Math.floor(s/60)+':'+String(s%60).padStart(2,'0')} gespeeld · ${j.hits} landingen · ${j.inn} noten in de ladder, ${j.out} erbuiten`;}
 function jamDraw(){const j=run.jam,c=j.c;
   $('prBoard').innerHTML=board({win:c.L.win,hi:c.L.hi,dots:c.L.notes.map(n=>nd(n,c.fid,'deg',{ring:j.live!=null&&n.midi===j.live?'live':n.iv===j.target?'cur':null}))});}
 const HOLD=450;   // ms dat het doel moet doorklinken om als landing te tellen
@@ -1043,7 +1214,7 @@ const STAGES=[
  {t:'De hele hals',s:'Posities loslaten en verbinden',why:'Nu de posities losser worden: speel langs één snaar, vind trappen over de hele hals en land op doelen terwijl de drone loopt. Dit is waar de losse vormen één kaart worden.',view:['aeo','all'],dr:[['zoek','aeo','all'],['trap','aeo','str'],['gloop','pmin','str'],['jam','aeo','all'],['hoor','chr','all'],['hspeel','aeo','all'],['wissel','aeo','pos'],['gwissel','aeo','pos']]}
 ];
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
-const matN=(d,fid)=>d==='toon'?(fid==='min'?'mineur toonsoorten':'majeur toonsoorten'):d==='dicht'?(fid==='min'?'schema’s in mineur':'schema’s in majeur'):F[fid].n;
+const matN=(d,fid)=>d==='toon'?tl(fid==='min'?'mineur toonsoorten':'majeur toonsoorten'):d==='dicht'?tl(fid==='min'?'schema’s in mineur':'schema’s in majeur'):F[fid].n;
 const pKey=p=>statKey(p[0],p[1],p[2]);
 const pLabel=p=>DR[p[0]].free?DR[p[0]].n:`${DR[p[0]].n} · ${matN(p[0],p[1])}${DR[p[0]].nolens||DR[p[0]].fixlens?'':' · '+LENSK[p[2]]}`;
 const stageProg=st=>st.dr.reduce((a,p)=>a+level(pKey(p)),0)/(4*st.dr.length);
@@ -1067,8 +1238,8 @@ function sesAfter(ok,n){const dn=$('dNext'),box=$('dSes');
   const klaar=ses.i>=ses.q.length||min>=SMIN;
   box.hidden=false;box.innerHTML=ses.res.map(r=>`<span>${esc(r[0])}: <b>${r[1]} / ${r[2]}</b></span>`).join('');
   $('dAgain').hidden=$('dSetup').hidden=$('dCfg').hidden=true;
-  if(klaar){dn.hidden=true;$('dScore').textContent='Sessie klaar';$('dText').textContent=`${ses.res.length} onderdelen in ${Math.max(1,Math.round(min))} minuten.`;ses=null;}
-  else{dn.hidden=false;dn.textContent='Volgende: '+pLabel(ses.q[ses.i]);$('dText').textContent=`${Math.max(1,Math.round(min))} van ${SMIN} minuten. `+$('dText').textContent;}}
+  if(klaar){dn.hidden=true;$('dScore').textContent=tl('Sessie klaar');$('dText').textContent=tl`${ses.res.length} onderdelen in ${Math.max(1,Math.round(min))} minuten.`;ses=null;}
+  else{dn.hidden=false;dn.textContent=tl`Volgende: ${pLabel(ses.q[ses.i])}`;$('dText').textContent=tl`${Math.max(1,Math.round(min))} van ${SMIN} minuten. `+$('dText').textContent;}}
 function loadPreset(p,van){ses=null;ui.drill=p[0];if(p[1]){cfg.fid=p[1];cfg.lens={t:p[2],i:0};}ui.rk=!DR[p[0]].jam;ui.rp=true;saveCfg();
   back=van||'pad';backY=window.scrollY;Au.ensure();show('oef');startRound();}
 /* Het voorstel voor vandaag. Geen poort: nieuw materiaal komt erbij zodra de vorige stap gemiddeld 'groeiend' is,
@@ -1078,22 +1249,22 @@ function plan(){
   STAGES.forEach((st,si)=>st.dr.forEach(p=>{if(!all.some(x=>pKey(x.p)===pKey(p)))all.push({p,si,k:pKey(p),lv:level(pKey(p)),d:DR[p[0]]});}));
   /* het zelfgekozen beginpunt: nieuwe voorstellen komen vanaf daar; eerdere stappen blijven open maar dringen zich niet op */
   const van=ui.start||0;let front=STAGES.findIndex((st,i)=>i>=van&&stageLvl(st)<2);if(front<0)front=STAGES.length-1;
-  const cards=[],has=x=>cards.some(c=>pKey(c[1])===x.k),put=(l,x,sub)=>{if(x&&!has(x)){cards.push([l,x.p,sub]);return true;}return false;};
+  const cards=[],has=x=>cards.some(c=>pKey(c[1])===x.k),put=(l,x,sub)=>{if(x&&!has(x)){cards.push([tl(l),x.p,sub]);return true;}return false;};
   const fresh=x=>!doneToday(x.k)&&!has(x),since=x=>{const l=store.last&&store.last[x.k];return l==null?7:Math.min(7,dayNo()-l);};
   const best=(list,f)=>list.filter(fresh).sort((a,b)=>f(b)-f(a))[0];
   const need=x=>(4-x.lv)+since(x)*.3+dayRand(x.k)*1.5;
   /* in een eigen spoor (gehoor, gitaar): eerst het eerstvolgende in de volgorde van het pad, daarna wat nog kan groeien, daarna iets bekends */
   const track=list=>list.find(x=>x.lv<2&&x.si>=van&&fresh(x))||best(list.filter(x=>x.lv<4),need)||best(list,x=>dayRand('t'+x.k));
   const scr=all.filter(x=>!x.d.gt&&!x.d.ear),ear=all.filter(x=>x.d.ear&&!x.d.gt),gt=all.filter(x=>x.d.gt&&!x.d.jam),jam=all.filter(x=>x.d.jam);
-  all.filter(x=>isDue(x.k)&&fresh(x)).sort((a,b)=>store.rev[a.k].due-store.rev[b.k].due).slice(0,2).forEach(x=>put('Herhalen',x,'Zat stevig, komt vandaag terug'));
+  all.filter(x=>isDue(x.k)&&fresh(x)).sort((a,b)=>store.rev[a.k].due-store.rev[b.k].due).slice(0,2).forEach(x=>put('Herhalen',x,tl('Zat stevig, komt vandaag terug')));
   const nw=scr.find(x=>x.lv===0&&x.si>=van&&x.si<=front&&fresh(x))||scr.find(x=>x.lv===0&&x.si===front+1&&fresh(x));   // hooguit één stap vooruit
-  put(nw&&nw.si>front?'Vooruitkijken':'Nieuw',nw,nw?'Stap '+ROMAN[nw.si]+' · '+STAGES[nw.si].t:'');
-  put('Verdiepen',best(scr.filter(x=>x.lv>=1&&x.lv<=2&&x.si<=front),need),'Hier zit nog groei in');
+  put(nw&&nw.si>front?'Vooruitkijken':'Nieuw',nw,nw?tl`Stap ${ROMAN[nw.si]} · ${STAGES[nw.si].t}`:'');
+  put('Verdiepen',best(scr.filter(x=>x.lv>=1&&x.lv<=2&&x.si<=front),need),tl('Hier zit nog groei in'));
   const used=()=>new Set(cards.map(c=>c[1][0]));
-  put('Afwisseling',best(scr.filter(x=>x.lv>=1&&!used().has(x.p[0])),x=>dayRand('a'+x.k)+since(x)*.1),'Iets anders, om het fris te houden');
-  put('Op gehoor',track(ear)||ear[0],'Alleen luisteren, met koptelefoon');
+  put('Afwisseling',best(scr.filter(x=>x.lv>=1&&!used().has(x.p[0])),x=>dayRand('a'+x.k)+since(x)*.1),tl('Iets anders, om het fris te houden'));
+  put('Op gehoor',track(ear)||ear[0],tl('Alleen luisteren, met koptelefoon'));
   const gtNow=gt.filter(x=>x.si<=front);
-  put('Met de gitaar',track(gtNow.some(x=>x.si>=van)?gtNow:gt.filter(x=>x.si>=van||x.si<=front))||best(jam.filter(x=>x.si<=front),x=>dayRand(x.k))||gt[0],'Vijf minuten is genoeg');
+  put('Met de gitaar',track(gtNow.some(x=>x.si>=van)?gtNow:gt.filter(x=>x.si>=van||x.si<=front))||best(jam.filter(x=>x.si<=front),x=>dayRand(x.k))||gt[0],tl('Vijf minuten is genoeg'));
   return{prog,cur:front,cards,due:all.filter(x=>isDue(x.k)).map(x=>x.p),uniq:all.map(x=>x.p)};}
 /* waar begin je? Eenmalig gevraagd aan wie nog niets geoefend heeft; daarna onderaan het leerpad te wijzigen */
 const BEGIN=[['Ik begin net','De noten op de hals ken ik nog niet.',0],['Ik vind de meeste noten','Afstanden en trappen zijn nieuw voor mij.',1],['Ik ken intervallen','Ik wil CAGED leren.',2],
@@ -1103,15 +1274,15 @@ $('startL').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if
 $('startBtn').onclick=()=>{askStart=true;renderPad();window.scrollTo(0,0);};
 /* het voorstel van vandaag (sessie en kaarten) kan weg; de app onthoudt dat tot je het weer aanzet */
 $('dayBtn').onclick=()=>{ui.noDay=!ui.noDay;saveCfg();dayUI();};
-function dayUI(){const w=!!ui.noDay,b=$('dayBtn');$('sesbar').classList.toggle('dicht',w);$('dayHead').hidden=$('today').hidden=w;b.textContent=w?'Voorstel van vandaag tonen':'Verbergen';b.setAttribute('aria-expanded',!w);b.setAttribute('aria-label',w?'Voorstel van vandaag tonen':'Voorstel van vandaag verbergen');}
+function dayUI(){const w=!!ui.noDay,b=$('dayBtn');$('sesbar').classList.toggle('dicht',w);$('dayHead').hidden=$('today').hidden=w;b.textContent=tl(w?'Voorstel van vandaag tonen':'Verbergen');b.setAttribute('aria-expanded',!w);b.setAttribute('aria-label',tl(w?'Voorstel van vandaag tonen':'Voorstel van vandaag verbergen'));}
 function renderPad(){dayUI();
   $('startQ').hidden=!(askStart||(ui.start==null&&!Object.keys(store.stats).length));
-  $('startL').innerHTML=BEGIN.map(b=>`<button class="tcard" data-b="${b[2]}"><b>${b[0]}</b><span class="muted small">${b[1]} Je begint bij stap ${ROMAN[b[2]]}.</span></button>`).join('');
+  $('startL').innerHTML=BEGIN.map(b=>`<button class="tcard" data-b="${b[2]}"><b>${b[0]}</b><span class="muted small">${tl`${b[1]} Je begint bij stap ${ROMAN[b[2]]}.`}</span></button>`).join('');
   const {prog,cur,cards,due}=plan();
   $('today').innerHTML=cards.map((c,i)=>`<button class="tcard" data-tc="${i}"><span class="lbl">${c[0]}</span><b>${esc(pLabel(c[1]))}</b><span class="muted small">${esc(c[2])}</span></button>`).join('');
   $('today').onclick=e=>{const b=e.target.closest('[data-tc]');if(b)loadPreset(cards[+b.dataset.tc][1]);};
   const sk=streak();$('sesGt').checked=!!ui.sesGt;
-  $('sesInfo').textContent=[sk?`Reeks: ${sk} ${sk===1?'dag':'dagen'}`:'',due.length?`${due.length} te herhalen`:''].filter(Boolean).join(' · ');
+  $('sesInfo').textContent=[sk?(sk===1?tl`Reeks: ${sk} dag`:tl`Reeks: ${sk} dagen`):'',due.length?tl`${due.length} te herhalen`:''].filter(Boolean).join(' · ');
   $('stages').innerHTML=STAGES.map((s,i)=>`<details class="stage"${i===(openSt==null?cur:openSt)?' open':''}><summary><span class="no">${ROMAN[i]}</span><h3>${s.t}<small>${s.s}</small></h3><span class="bar${prog[i]>=.8?' done':''}" title="${LVL[Math.round(prog[i]*4)]}"><span style="width:${Math.round(prog[i]*100)}%"></span></span></summary>
     <div class="sbody" data-sb="${i}">${stageBody(i)}</div></details>`).join('');}
 /* binnen een stap kies je zelf: eerst de soort, dan de oefening, zodat je nooit de hele lijst tegelijk ziet */
@@ -1121,9 +1292,9 @@ const pSub=p=>DR[p[0]].free?'':matN(p[0],p[1])+(DR[p[0]].nolens||DR[p[0]].fixlen
 function stageBody(i){const st=STAGES[i],gr=openGr&&openGr[0]===i?openGr[1]:null,
     G=SOORT.map(([k,n,f])=>[k,n,st.dr.map((p,j)=>[p,j]).filter(x=>f(DR[x[0][0]]))]).filter(g=>g[2].length),o=G.find(g=>g[0]===gr);
   return`<p>${st.why}</p>
-    <div class="soort">${G.map(([k,n,l])=>`<button class="srt" data-gr="${k}" data-gi="${i}" aria-expanded="${k===gr}"><b>${n}</b><span>${l.length} ${l.length===1?'oefening':'oefeningen'}</span></button>`).join('')}</div>
-    ${o?`<div class="exrows">${o[2].map(([p,j])=>{const lv=level(pKey(p)),du=isDue(pKey(p));return`<button class="exrow" data-st="${i}" data-p="${j}" title="${LVL[lv]}${du?', komt vandaag terug':''}"><i class="m${du?' d':''}" style="background:conic-gradient(var(--${lv===4?'ok':'accent'}) ${lv*25}%,transparent 0)"></i><span><b>${DR[p[0]].n}</b>${pSub(p)?`<small>${esc(pSub(p))}</small>`:''}</span></button>`;}).join('')}</div>`:''}
-    <div class="row"><button class="btn ghost" data-les="${i}">Uitleg</button><button class="btn ghost" data-view="${i}">Bekijk op de hals</button></div>`;}
+    <div class="soort">${G.map(([k,n,l])=>`<button class="srt" data-gr="${k}" data-gi="${i}" aria-expanded="${k===gr}"><b>${n}</b><span>${l.length===1?tl`${1} oefening`:tl`${l.length} oefeningen`}</span></button>`).join('')}</div>
+    ${o?`<div class="exrows">${o[2].map(([p,j])=>{const lv=level(pKey(p)),du=isDue(pKey(p));return`<button class="exrow" data-st="${i}" data-p="${j}" title="${du?tl`${LVL[lv]}, komt vandaag terug`:LVL[lv]}"><i class="m${du?' d':''}" style="background:conic-gradient(var(--${lv===4?'ok':'accent'}) ${lv*25}%,transparent 0)"></i><span><b>${DR[p[0]].n}</b>${pSub(p)?`<small>${esc(pSub(p))}</small>`:''}</span></button>`;}).join('')}</div>`:''}
+    <div class="row"><button class="btn ghost" data-les="${i}">${tl('Uitleg')}</button><button class="btn ghost" data-view="${i}">${tl('Bekijk op de hals')}</button></div>`;}
 $('stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.p!=null){openSt=+b.dataset.st;return loadPreset(STAGES[openSt].dr[+b.dataset.p]);}
   if(b.dataset.gr){const i=+b.dataset.gi,k=b.dataset.gr;openGr=openGr&&openGr[0]===i&&openGr[1]===k?null:[i,k];openSt=i;$('stages').querySelector(`[data-sb="${i}"]`).innerHTML=stageBody(i);$('stages').querySelector(`[data-sb="${i}"] [data-gr="${k}"]`).focus({preventScroll:true});
@@ -1156,7 +1327,7 @@ function GB(q,root,list,o){o=o||{};const gs=list.map(x=>Object.assign(grip(q,x[0
 const cagedOrder=(q,root)=>['C','A','G','E','D'].map(L=>[L,grip(q,L,root).n]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
 /* een schema als reeks diagrammen, telkens de dichtstbijzijnde ligging; vage stippen = waar je vandaan komt */
 function triPad(ch,a,fret){let cur=null;return ch.map(([r,q,naam])=>{const V=triV(r,q,a),d=v=>cur?triD(cur,v):Math.abs(v[0].f-fret),v=V.reduce((x,y)=>d(y)<d(x)?y:x),oud=cur,som=oud?d(v):0;cur=v;
-  return{fit:1,lo:Math.max(0,fret-4),hi:fret+4,cap:oud?`${naam}: samen ${som} ${som===1?'fret':'frets'} verschoven`:naam,
+  return{fit:1,lo:Math.max(0,fret-4),hi:fret+4,cap:oud?(som===1?tl`${naam}: samen ${som} fret verschoven`:tl`${naam}: samen ${som} frets verschoven`):naam,
     dots:(oud||[]).filter((n,i)=>n.f!==v[i].f).map(n=>({s:n.s,f:n.f,cls:'ghost'})).concat(v.map(n=>nd(n,q,'deg'))),links:(oud||[]).map((n,i)=>({a:[n.s,n.f],b:[n.s,v[i].f]})).filter(l=>l.a[1]!==l.b[1])};});}
 /* de zeven akkoorden als cijfers op hun grondtoon, langs één snaar */
 function toonRij(q,key,s){const A=toonAkk(q,key);let f=mod(key-OPEN[s]);const kleur={maj:'root',min:'fifth',dim:'tone'},lf=q==='min'?'aeo':'ion';
@@ -1165,9 +1336,9 @@ const LESSONS=[
  [{h:'Begin met twee snaren',p:'Leer eerst alleen de E- en de A-snaar uit je hoofd. Alle stamtonen liggen twee frets uit elkaar, behalve E–F en B–C: die liggen naast elkaar. Fret 12 is weer de open snaar. De kruisen en mollen zijn de frets ertussen.',
    b:()=>[{fit:1,hi:12,dots:[0,1].flatMap(s=>[...Array(13).keys()].filter(f=>NAT.includes((OPEN[s]+f)%12)).map(f=>P(s,f,NOTE[(OPEN[s]+f)%12])))}]},
   {h:'Octaaf vanaf de E- en A-snaar',p:'Dezelfde noot een octaaf hoger ligt twee snaren hoger en twee frets verder. Zo ken je via de E-snaar meteen de D-snaar, en via de A-snaar de G-snaar.',
-   b:()=>[{fit:1,lo:2,hi:8,dots:[P(1,3,'C','root'),P(3,5,'C','root'),P(0,3,'G','fifth'),P(2,5,'G','fifth')],links:[{a:[1,3],b:[3,5]},{a:[0,3],b:[2,5]}],cap:'+2 snaren, +2 frets'}]},
+   b:()=>[{fit:1,lo:2,hi:8,dots:[P(1,3,'C','root'),P(3,5,'C','root'),P(0,3,'G','fifth'),P(2,5,'G','fifth')],links:[{a:[1,3],b:[3,5]},{a:[0,3],b:[2,5]}],cap:tl('+2 snaren, +2 frets')}]},
   {h:'Octaaf vanaf de D- en G-snaar',p:'De B-snaar is een halve toon lager gestemd dan je zou verwachten. Daarom wordt de sprong hier één fret groter: twee snaren hoger en drie frets verder.',
-   b:()=>[{fit:1,lo:3,hi:9,dots:[P(2,5,'G','fifth'),P(4,8,'G','fifth'),P(3,5,'C','root'),P(5,8,'C','root')],links:[{a:[2,5],b:[4,8]},{a:[3,5],b:[5,8]}],cap:'+2 snaren, +3 frets'}]},
+   b:()=>[{fit:1,lo:3,hi:9,dots:[P(2,5,'G','fifth'),P(4,8,'G','fifth'),P(3,5,'C','root'),P(5,8,'C','root')],links:[{a:[2,5],b:[4,8]},{a:[3,5],b:[5,8]}],cap:tl('+2 snaren, +3 frets')}]},
   {h:'De ketting',p:'Rijg de sprongen aan elkaar en je hebt alle zes. Er zijn twee kettingen: E → D → B en A → G → e. De hoge e-snaar is gelijk aan de lage E-snaar. Wie één C weet, weet ze allemaal.',
    b:()=>[{fit:1,hi:15,dots:[P(0,8,'C','root'),P(2,10,'C','root'),P(4,13,'C','root'),P(1,3,'C','root'),P(3,5,'C','root'),P(5,8,'C','root'),P(4,1,'C','root')],links:[{a:[0,8],b:[2,10]},{a:[2,10],b:[4,13]},{a:[1,3],b:[3,5]},{a:[3,5],b:[5,8]}]}]}],
  [{h:'Op één snaar is een interval een aantal frets',p:'Elke fret is een halve toon. Vanaf de grondtoon: ♭3 is 3 frets, 3 is 4, 4 is 5, 5 is 7, ♭7 is 10 en het octaaf 12. Dit is de liniaal waar alle vormen uit volgen.',
@@ -1185,7 +1356,7 @@ const LESSONS=[
  [{h:'Een open akkoord is een vorm',p:'Dit is het open C-akkoord zoals je het grijpt. Een majeur akkoord bestaat uit drie noten, 1, 3 en 5: samen heet dat een drieklank. Hier zijn ze verdeeld over vijf snaren. De vage stippen zijn dezelfde akkoordtonen die je in deze greep niet speelt. Onthoud waar de grondtonen zitten: bij de C-vorm op de A- en de B-snaar.',
    b:()=>[GB('maj',0,[['C']])]},
   {h:'De vijf grepen',p:'De vijf open akkoorden C, A, G, E en D kun je allemaal verschuiven. Je wijsvinger neemt dan de plaats in van de topkam. Hier zijn alle vijf als C-akkoord gegrepen. Je hoeft ze niet allemaal volledig te kunnen spelen; het gaat om het beeld van de vorm en de plek van de grondtonen.',
-   b:()=>cagedOrder('maj',0).map(L=>GB('maj',0,[[L]],{cap:L+'-vorm'}))},
+   b:()=>cagedOrder('maj',0).map(L=>GB('maj',0,[[L]],{cap:tl`${L}-vorm`}))},
   {h:'Vijf vormen, één akkoord',p:'Langs de hals liggen de vijf grepen tegen elkaar aan. De volgorde is altijd C, A, G, E, D en begint dan opnieuw. Elke greep begint waar de vorige ophoudt.',
    b:()=>[GB('maj',0,cagedOrder('maj',0).map(L=>[L]).concat([['C',1]]))]},
   {h:'Grondtonen zijn de scharnieren',p:'Buurvormen delen een grondtoon. C en A delen die op de A-snaar, A en G die op de G-snaar, G en E die op de E-snaren, E en D die op de D-snaar, D en C die op de B-snaar. Vanaf elke grondtoon kun je dus twee kanten op.',
@@ -1193,7 +1364,7 @@ const LESSONS=[
   {h:'Mineur werkt hetzelfde',p:'De vijf mineurgrepen liggen op dezelfde plekken, met de ♭3 in plaats van de 3. Hier A mineur. De Em-vorm op fret 5 is de basis van pentatonische box 1.',
    b:()=>[GB('min',9,cagedOrder('min',9).map(L=>[L]).concat([[cagedOrder('min',9)[0],1]]))]},
   {h:'Van greep naar positie',p:'In de oefeningen bouw je per positie alle akkoordtonen binnen vijf frets. Dat is de greep, aangevuld met de akkoordtonen die er vlak naast liggen. Zie eerst de greep, vul dan aan.',
-   b:()=>[GB('maj',0,[['E']],{cap:'De greep: E-vorm'}),LB('maj',0,{t:'pos',at:7},{cap:'De positie in de oefening'})]}],
+   b:()=>[GB('maj',0,[['E']],{cap:tl('De greep: E-vorm')}),LB('maj',0,{t:'pos',at:7},{cap:tl('De positie in de oefening')})]}],
  [{h:'Begin bij de akkoordtonen',p:'In box 1 van A mineur pentatonisch zit de Em-vorm van A mineur. Zie eerst alleen 1, ♭3 en 5.',
    b:()=>[LB('pmin',9,{t:'pos',at:5},{only:[0,3,7]})]},
   {h:'Plus twee noten: 4 en ♭7',p:'De pentatonische ladder is de drieklank met de 4 en de ♭7 erbij. Op elke snaar liggen precies twee noten. Weet je welke van de twee de akkoordtoon is, dan weet je waar je kunt landen.',
@@ -1217,11 +1388,11 @@ const LESSONS=[
   {h:'Mineur: de terts één fret omlaag',p:'Verlaag in elke ligging alleen de 3 naar de ♭3. De 1 en de 5 blijven staan. Je leert dus geen zes vormen maar drie, met één beweeglijke noot.',
    b:()=>[{fit:1,lo:2,hi:14,dots:[P(3,5,'1','root'),P(4,4,'♭3','third'),P(5,3,'5','fifth'),P(3,8,'♭3','third'),P(4,8,'5','fifth'),P(5,8,'1','root'),P(3,12,'5','fifth'),P(4,13,'1','root'),P(5,11,'♭3','third')]}]},
   {h:'Verminderd: de kwint één fret omlaag',p:'Neem de mineur drieklank en verlaag de 5 naar de ♭5. De formule is 1 ♭3 ♭5: twee kleine tertsen op elkaar. Tussen 1 en ♭5 ligt een tritonus, en dat maakt de klank gespannen: hij wil oplossen. Je vindt hem op de zevende trap van majeur en de tweede trap van mineur.',
-   b:()=>[LB('dim',0,{t:'set',i:3},{cap:'C verminderd: 1 ♭3 ♭5'})]},
+   b:()=>[LB('dim',0,{t:'set',i:3},{cap:tl('C verminderd: 1 ♭3 ♭5')})]},
   {h:'Overmatig: de kwint één fret omhoog',p:'Neem de majeur drieklank en verhoog de 5 naar de ♯5. De formule is 1 3 ♯5: twee grote tertsen op elkaar. Elke noot ligt vier frets van de volgende, dus de drie liggingen hebben precies dezelfde vorm en schuiven steeds vier frets op. De klank zweeft en vraagt om een vervolg. Je vindt hem op de ♭3 van harmonisch mineur.',
-   b:()=>[LB('aug',0,{t:'set',i:3},{cap:'C overmatig: 1 3 ♯5'})]},
+   b:()=>[LB('aug',0,{t:'set',i:3},{cap:tl('C overmatig: 1 3 ♯5')})]},
   {h:'Vier soorten uit elkaar houden',p:'Kijk in twee stappen. Eerst de terts: groot (3) of klein (♭3). Dan de kwint: zuiver, verlaagd of verhoogd. Grote terts met zuivere kwint is majeur, met ♯5 overmatig. Kleine terts met zuivere kwint is mineur, met ♭5 verminderd. Zo werkt ook de oefening Welke is dit.',
-   b:()=>[LB('maj',0,{t:'set',i:3},{cap:'Majeur: 3 en 5'}),LB('min',0,{t:'set',i:3},{cap:'Mineur: ♭3 en 5'}),LB('dim',0,{t:'set',i:3},{cap:'Verminderd: ♭3 en ♭5'}),LB('aug',0,{t:'set',i:3},{cap:'Overmatig: 3 en ♯5'})]},
+   b:()=>[LB('maj',0,{t:'set',i:3},{cap:tl('Majeur: 3 en 5')}),LB('min',0,{t:'set',i:3},{cap:tl('Mineur: ♭3 en 5')}),LB('dim',0,{t:'set',i:3},{cap:tl('Verminderd: ♭3 en ♭5')}),LB('aug',0,{t:'set',i:3},{cap:tl('Overmatig: 3 en ♯5')})]},
   {h:'Zo werk je',p:'Zoek de grondtoon op een van de drie snaren. Staat hij op de laagste snaar, dan liggen 3 en 5 erboven. Staat hij bovenaan, dan liggen 3 en 5 eronder. Staat hij in het midden, dan ligt de 5 eronder en de 3 erboven. Op andere drietallen snaren zijn de vormen gelijk, op de verschuiving bij de B-snaar na.',
    b:()=>[LB('maj',0,{t:'set',i:2})]},
   {h:'Akkoorden die bij elkaar horen',p:'Bouw op elke noot van een ladder een drieklank, met alleen noten uit die ladder. Zo krijg je zeven akkoorden: samen vormen ze een toonsoort. Je nummert ze met Romeinse cijfers. Een hoofdletter is majeur, een kleine letter is mineur en een rondje is verminderd. In majeur is de rij altijd I ii iii IV V vi vii°. De IV in G majeur is dus C, en de vi is Em.',
@@ -1237,13 +1408,13 @@ const LESSONS=[
   {h:'Vier soorten',p:'Maj7 is 1 3 5 7. Dominant 7 is 1 3 5 ♭7. Mineur 7 is 1 ♭3 5 ♭7. m7♭5 is 1 ♭3 ♭5 ♭7. Van de ene naar de andere soort verandert telkens één noot. Vergelijk ze met Am7 hierboven: bij A7 wordt de terts groot, bij Amaj7 daarna ook de septiem. Am7♭5 is Am7 met een verlaagde kwint: de verminderde drieklank plus ♭7.',
    b:()=>[LB('dom7',9,{t:'pos',at:5},{cap:'A7: 1 3 5 ♭7'}),LB('maj7',9,{t:'pos',at:5},{cap:'Amaj7: 1 3 5 7'}),LB('m7b5',9,{t:'pos',at:5},{cap:'Am7♭5: 1 ♭3 ♭5 ♭7'})]}],
  [{h:'Zelfde noten, andere thuisbasis',p:'D Dorisch heeft dezelfde noten als C majeur. Het verschil is welke noot als thuis klinkt. Zo ontstaan de modi, maar zo onthoud je ze niet makkelijk.',
-   b:()=>[LB('ion',0,{t:'pos',at:5},{cap:'C majeur'}),LB('dor',2,{t:'pos',at:5},{cap:'D Dorisch'})]},
+   b:()=>[LB('ion',0,{t:'pos',at:5},{cap:tl('C majeur')}),LB('dor',2,{t:'pos',at:5},{cap:tl('D Dorisch')})]},
   {h:'Vergelijk met wat je al kent',p:'Zet de modi liever op dezelfde grondtoon naast elkaar. Dorisch en Phrygisch zijn mineur met één afwijkende noot. Dorisch heeft een 6 in plaats van een ♭6. Phrygisch heeft een ♭2 in plaats van een 2.',
-   b:()=>[LB('dor',9,{t:'pos',at:5},{ring:[9],cap:'A Dorisch: de 6'}),LB('phr',9,{t:'pos',at:5},{ring:[1],cap:'A Phrygisch: de ♭2'})]},
+   b:()=>[LB('dor',9,{t:'pos',at:5},{ring:[9],cap:tl('A Dorisch: de 6')}),LB('phr',9,{t:'pos',at:5},{ring:[1],cap:tl('A Phrygisch: de ♭2')})]},
   {h:'De majeurfamilie',p:'Mixolydisch is majeur met een ♭7. Lydisch is majeur met een ♯4.',
-   b:()=>[LB('mix',9,{t:'pos',at:4},{ring:[10],cap:'A Mixolydisch: de ♭7'}),LB('lyd',9,{t:'pos',at:4},{ring:[6],cap:'A Lydisch: de ♯4'})]},
+   b:()=>[LB('mix',9,{t:'pos',at:4},{ring:[10],cap:tl('A Mixolydisch: de ♭7')}),LB('lyd',9,{t:'pos',at:4},{ring:[6],cap:tl('A Lydisch: de ♯4')})]},
   {h:'De overige drie',p:'Ionisch en Aeolisch ken je al: het zijn de gewone majeur- en mineurladder. Locrisch is de zevende modus: mineur met een ♭2 en een ♭5. Omdat de kwint verlaagd is, staat de grondtoon niet stevig; als toonsoort kom je hem zelden tegen, wel als kleur boven een m7♭5-akkoord.',
-   b:()=>[LB('loc',9,{t:'pos',at:5},{ring:[1,6],cap:'A Locrisch: de ♭2 en de ♭5'})]},
+   b:()=>[LB('loc',9,{t:'pos',at:5},{ring:[1,6],cap:tl('A Locrisch: de ♭2 en de ♭5')})]},
   {h:'Zo werk je',p:'Speel je bekende pentatonische box, mineur of majeur. Voeg de kleurnoot toe en land erop, zodat je hem hoort. De tweede extra noot volgt vanzelf.',b:()=>[]}],
  [{h:'Harmonisch mineur: de ♭7 wordt 7',p:'Neem de mineurladder en schuif de ♭7 één fret omhoog. Tussen ♭6 en 7 ontstaat een sprong van drie frets; die geeft de klank.',
    b:()=>[LB('hmin',9,{t:'pos',at:5},{ring:[11]})]},
@@ -1275,12 +1446,12 @@ const HOW={
 };
 let lesI=0;
 function renderLes(){const st=STAGES[lesI];
-  $('lesBody').innerHTML=`<div class="row"><button class="btn ghost" data-go="pad">Terug naar het leerpad</button></div>
-   <div><span class="lbl">Uitleg bij stap ${ROMAN[lesI]}</span><h2 class="lesT">${st.t}</h2><p class="muted">${st.s}</p></div>
-   ${LESSONS[lesI].map((x,i)=>`<article class="les"><h3><span class="no">${i+1}</span>${x.h}</h3><p>${x.p}</p>${x.b().map((b,k)=>`<figure class="lesb"><figcaption><button class="chip" data-pl="${i}:${k}">Speel af</button>${b.cap?' '+b.cap:''}</figcaption><div class="neck">${board(b)}</div></figure>`).join('')}</article>`).join('')}
-   <div><span class="lbl">Oefen het zo</span></div>
-   <div class="lesd">${st.dr.map((p,j)=>`<div class="lesrow"><div><b>${esc(pLabel(p))}</b><p class="muted small">${HOW[p[0]]}</p></div><button class="btn" data-lp="${j}">Start</button></div>`).join('')}</div>
-   <div class="row">${lesI>0?`<button class="btn ghost" data-ln="${lesI-1}">Vorige uitleg</button>`:''}${lesI<STAGES.length-1?`<button class="btn ghost" data-ln="${lesI+1}">Volgende uitleg</button>`:''}</div>`;
+  $('lesBody').innerHTML=`<div class="row"><button class="btn ghost" data-go="pad">${tl('Terug naar het leerpad')}</button></div>
+   <div><span class="lbl">${tl`Uitleg bij stap ${ROMAN[lesI]}`}</span><h2 class="lesT">${st.t}</h2><p class="muted">${st.s}</p></div>
+   ${LESSONS[lesI].map((x,i)=>`<article class="les"><h3><span class="no">${i+1}</span>${x.h}</h3><p>${x.p}</p>${x.b().map((b,k)=>`<figure class="lesb"><figcaption><button class="chip" data-pl="${i}:${k}">${tl('Speel af')}</button>${b.cap?' '+b.cap:''}</figcaption><div class="neck">${board(b)}</div></figure>`).join('')}</article>`).join('')}
+   <div><span class="lbl">${tl('Oefen het zo')}</span></div>
+   <div class="lesd">${st.dr.map((p,j)=>`<div class="lesrow"><div><b>${esc(pLabel(p))}</b><p class="muted small">${HOW[p[0]]}</p></div><button class="btn" data-lp="${j}">${tl('Start')}</button></div>`).join('')}</div>
+   <div class="row">${lesI>0?`<button class="btn ghost" data-ln="${lesI-1}">${tl('Vorige uitleg')}</button>`:''}${lesI<STAGES.length-1?`<button class="btn ghost" data-ln="${lesI+1}">${tl('Volgende uitleg')}</button>`:''}</div>`;
   window.scrollTo(0,0);}
 $('lesBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pl){const [i,k]=b.dataset.pl.split(':').map(Number),bd=LESSONS[lesI][i].b()[k];Au.hush();
@@ -1292,11 +1463,11 @@ $('lesBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
 function renderStat(){const t=dayNo();
   const rows=Object.keys(store.stats).map(k=>{const a=store.stats[k],[d,fid,lt]=k.split('|');if(!DR[d])return'';
     const acc=a.reduce((x,r)=>x+r[0],0)/a.length,tm=a.filter(x=>x[1]>=0),ms=tm.length?tm.reduce((x,r)=>x+r[1],0)/tm.length:null,L=limOf(k),r=store.rev[k],lv=level(k);
-    return`<tr><td>${DR[d].n}</td><td>${fid&&F[fid]?esc(matN(d,fid))+(DR[d].nolens||DR[d].fixlens?'':' · '+LENSK[lt]):'–'}</td><td class="n">${a.length}</td><td class="n">${Math.round(acc*100)}%</td><td class="n">${ms==null?'–':(ms/1000).toFixed(1).replace('.',',')+' s'}</td><td class="n">${L/1000} s</td><td>${LVL[lv]}</td><td class="n">${r?(r.due<=t?'vandaag':'over '+(r.due-t)+' d'):'–'}</td></tr>`;}).join('');
-  $('statTable').innerHTML=rows?`<table><thead><tr><th>Oefening</th><th>Patroon</th><th>Antwoorden</th><th>Goed</th><th>Tijd</th><th>Richttijd</th><th>Niveau</th><th>Komt terug</th></tr></thead><tbody>${rows}</tbody></table>`
-    :'<p class="muted">Nog niets geoefend. Kies een oefening in het leerpad; je resultaten verschijnen hier.</p>';
+    return`<tr><td>${DR[d].n}</td><td>${fid&&F[fid]?esc(matN(d,fid))+(DR[d].nolens||DR[d].fixlens?'':' · '+LENSK[lt]):'–'}</td><td class="n">${a.length}</td><td class="n">${Math.round(acc*100)}%</td><td class="n">${ms==null?'–':komma((ms/1000).toFixed(1))+' s'}</td><td class="n">${komma(L/1000)} s</td><td>${LVL[lv]}</td><td class="n">${r?(r.due<=t?tl('vandaag'):tl`over ${r.due-t} d`):'–'}</td></tr>`;}).join('');
+  $('statTable').innerHTML=rows?`<table><thead><tr>${['Oefening','Patroon','Antwoorden','Goed','Tijd','Richttijd','Niveau','Komt terug'].map(x=>`<th>${tl(x)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`
+    :`<p class="muted">${tl('Nog niets geoefend. Kies een oefening in het leerpad; je resultaten verschijnen hier.')}</p>`;
   $('statConfirm').innerHTML='';}
-$('statReset').onclick=()=>{$('statConfirm').innerHTML='<span class="small">Alle resultaten op dit apparaat wissen?</span><button class="chip" id="statYes">Ja, wissen</button><button class="chip" id="statNo">Nee</button>';
+$('statReset').onclick=()=>{$('statConfirm').innerHTML=`<span class="small">${tl('Alle resultaten op dit apparaat wissen?')}</span><button class="chip" id="statYes">${tl('Ja, wissen')}</button><button class="chip" id="statNo">${tl('Nee')}</button>`;
   $('statYes').onclick=()=>{store.stats={};store.err={};store.rev={};store.days={};store.last={};delete ui.start;saveCfg();renderStat();};$('statNo').onclick=()=>{$('statConfirm').innerHTML='';};};
 
 /* ================= navigatie ================= */
@@ -1307,9 +1478,14 @@ function show(v){if(ses&&!ses.go)ses=null;if(run.active)stopRun();Mic.stop();Au.
   if(v==='pad')renderPad();if(v==='hals')renderExplore();if(v==='oef'){cfgOpen=false;mode('setup');renderSetup();}if(v==='stat')renderStat();
   saveCfg();}
 for(const k of VIEWS)$('t-'+k).onclick=()=>show(k);
-window.__hk={toonAkk,dkStart,triV,triD,SCH,plan,review,isDue,dayNo,streak,score,LIM,level,vlot,LVL,get store(){return store},get ses(){return ses},Au,spell,rn,jamHold,heard,micUI,Mic,grip,GRIP,cagedOrder,LESSONS,HOW,F,getLens,posLos,shapeName,deg,DR,STAGES,run,cfg,ui,NOTE,OPEN};
+if(EN){Object.assign(GROUPS,ENG.GROUPS);Object.assign(LENS,ENG.LENS);Object.assign(LENSK,ENG.LENSK);Object.assign(HOW,ENG.HOW);LVL.splice(0,LVL.length,...ENG.LVL);
+  for(const k in F){F[k].n=ENG.F[k][0];if(F[k].tip)F[k].tip=ENG.F[k][1];}for(const k in DR)[DR[k].n,DR[k].d]=ENG.DR[k];
+  STAGES.forEach((x,i)=>{[x.t,x.s,x.why]=ENG.STAGES[i];});LESSONS.forEach((L,i)=>L.forEach((x,j)=>{[x.h,x.p]=ENG.LESSONS[i][j];}));
+  SOORT.forEach((x,i)=>{x[1]=ENG.SOORT[i];});BEGIN.forEach((x,i)=>{[x[0],x[1]]=ENG.BEGIN[i];});}
+vertaalOpmaak();
+window.__hk={EN,ENG,MISS,tl,toonAkk,dkStart,triV,triD,SCH,plan,review,isDue,dayNo,streak,score,LIM,level,vlot,LVL,get store(){return store},get ses(){return ses},Au,spell,rn,jamHold,heard,micUI,Mic,grip,GRIP,cagedOrder,LESSONS,HOW,F,getLens,posLos,shapeName,deg,DR,STAGES,run,cfg,ui,NOTE,OPEN};
 /* de handleiding staat als los bestand naast de app; binnen de Claude-weergave is die er niet */
-if(window.self===window.top&&/^https?:$/.test(location.protocol))$('manLink').hidden=false;
+if(window.self===window.top&&/^https?:$/.test(location.protocol)){$('manLink').hidden=false;if(EN)$('manLink').firstElementChild.href='theory.html';}
 show('pad');
 /* ================= rondleiding bij het eerste gebruik ================= */
 const TOUR=[
@@ -1321,6 +1497,7 @@ const TOUR=[
  {v:'stat',a:()=>$('v-stat'),h:'Voortgang',p:'Per oefening zie je een niveau: verkennen, groeiend, stevig of vlot. Er is geen norm die je moet halen. De app gebruikt het niveau alleen om te kiezen wat hij je morgen aanbiedt.'},
  {v:'pad',a:()=>$('startQ').hidden?$('startBtn'):$('startQ'),h:'Aan de slag',p:'Geef aan waar je nu staat; dat kun je onderaan het leerpad altijd wijzigen. Tien minuten per dag werkt beter dan een uur per week. Op een telefoon werkt de app het prettigst liggend.',end:'Begin'}
 ];
+if(EN)TOUR.forEach((x,i)=>{const e=ENG.TOUR[i];x.h=e[0];x.p=e[1];if(x.end)x.end=e[2];});
 let tourI=-1;
 function tourPlace(){if(tourI<0)return;const st=TOUR[tourI],hole=$('tourHole'),card=$('tourCard'),el=st.a&&st.a(),vh=window.innerHeight,vw=window.innerWidth;
   if(!el){hole.className='none';card.style.bottom='auto';card.style.top=Math.max(10,(vh-card.offsetHeight)/2)+'px';return;}
@@ -1334,7 +1511,7 @@ function tourGo(i){if(i<0)return;if(i>=TOUR.length)return tourEnd();tourI=i;cons
   if(st.v)show(st.v);$('tour').hidden=false;
   $('tourH').textContent=st.h;$('tourP').textContent=st.p;
   $('tourDots').innerHTML=TOUR.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('');
-  $('tourBack').hidden=i===0;$('tourSkip').hidden=i===TOUR.length-1;$('tourNext').textContent=st.end||(i===0?'Start':'Volgende');
+  $('tourBack').hidden=i===0;$('tourLang').hidden=i!==0;$('tourSkip').hidden=i===TOUR.length-1;$('tourNext').textContent=st.end||tl(i===0?'Start':'Volgende');
   tourPlace();$('tourNext').focus();}
 function tourEnd(){tourI=-1;$('tour').hidden=true;ui.tour=2;show('pad');window.scrollTo(0,0);}
 $('tourNext').onclick=()=>tourGo(tourI+1);$('tourBack').onclick=()=>tourGo(tourI-1);$('tourSkip').onclick=tourEnd;$('tourBtn').onclick=()=>tourGo(0);

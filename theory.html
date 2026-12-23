@@ -1,0 +1,771 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FretQuest Theory</title><meta name="theme-color" content="#121a18"><link rel="icon" href="icon-192.png">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}</style></head><body>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Marcellus+SC&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: a reading column with a chapter rail beside it; hairline gold rules, Roman chapter numerals that match the ten steps in the app. Same single dark look as the app. */
+:root{
+  --bg:#121a18; --surface:#18221f; --raise:#1f2b27; --fg:#ece6d6; --muted:#9aa093; --line:#3d4a40;
+  --accent:#c2a15a; --accent-fg:#14100b;
+  --c1:#e0b84f; --c3:#c77b4a; --c5:#cfd2d6; --c7:#6fa08c; --ct:#e4dcc8; --ch:#ef6f52;
+  --ok:#7ccf98; --bad:#ea6f62;
+  --wood:#1d130d; --fret:#a48a52; --string:#d2c8ae; --inlay:#8a765c; --dot-ink:#14100b; --ghost:#6b6558;
+  --f-d:"Marcellus",Georgia,"Times New Roman",serif;
+  --f-sc:"Marcellus SC","Marcellus",Georgia,serif;
+  --f-b:"Spectral",Georgia,"Times New Roman",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-b);font-size:17px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 80px}
+.wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:20px}}
+a{color:var(--accent)} a:hover{color:var(--fg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,h4{font-family:var(--f-d);font-weight:400;margin:0;line-height:1.15;text-wrap:balance}
+p{margin:0;max-width:66ch}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* rail */
+.rail{position:sticky;top:16px;display:grid;gap:14px;max-height:calc(100vh - 32px);overflow:auto;padding-right:4px}
+.brand{font-family:var(--f-sc);font-size:1.6rem;letter-spacing:.1em;line-height:1}
+.brand i{font-style:normal;color:var(--accent)}
+.brand small{display:block;font-family:var(--f-b);font-style:italic;font-size:.95rem;letter-spacing:0;color:var(--muted);margin-top:6px}
+.toc{display:grid;gap:1px;border-top:1px solid var(--line);padding-top:10px}
+.toc a{display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:6px;text-decoration:none;color:var(--muted);padding:4px 0;font-size:.98rem;line-height:1.3}
+.toc a:hover{color:var(--fg)}
+.toc a b{font-family:var(--f-d);font-weight:400;color:var(--accent);text-align:right;padding-right:6px}
+.back{font-family:var(--f-sc);letter-spacing:.08em;font-size:1rem}
+@media (max-width:900px){.rail{position:static;max-height:none}
+  .toc{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 18px}}
+
+/* text */
+main{display:grid;gap:56px;min-width:0}
+.lede{font-size:1.2rem;color:var(--fg)}
+.title{display:grid;gap:10px}
+.title h1{font-size:clamp(2.2rem,6vw,3.4rem);letter-spacing:.01em}
+.title .eyebrow,.lbl{font-family:var(--f-sc);letter-spacing:.08em;color:var(--accent);font-size:1rem}
+section.ch{display:grid;gap:18px;min-width:0}
+.chhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:baseline;border-top:1px solid var(--line);padding-top:18px}
+.chhead .no{font-family:var(--f-d);font-size:2.6rem;color:var(--accent);line-height:1;min-width:2.2ch}
+.chhead h2{font-size:clamp(1.7rem,4.4vw,2.3rem)}
+.chhead p{grid-column:2;font-style:italic;color:var(--muted)}
+h3{font-size:1.35rem;margin-top:14px}
+ul,ol{margin:0;padding-left:1.3em;max-width:66ch;display:grid;gap:5px}
+li::marker{color:var(--accent)}
+strong{font-weight:600;color:var(--fg)}
+.deg{font-weight:600;white-space:nowrap}
+.kern{border-left:0;border-top:1px solid var(--accent);border-bottom:1px solid var(--accent);padding:12px 0;display:grid;gap:4px}
+.kern p{max-width:70ch}
+.app{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:12px 16px;display:grid;gap:4px}
+.app p{max-width:70ch;font-size:.98rem}
+
+/* figures */
+figure{margin:0;display:grid;gap:8px;min-width:0}
+figcaption{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:.98rem;color:var(--muted);max-width:74ch}
+figcaption b{font-family:var(--f-d);font-weight:400;color:var(--fg);font-size:1.05rem}
+.play{border:1px solid var(--line);background:var(--surface);border-radius:3px;padding:3px 10px;font-family:var(--f-sc);letter-spacing:.06em;font-size:.9rem;color:var(--fg);min-height:30px}
+.play:hover{border-color:var(--accent)}
+.neck{overflow-x:auto;min-width:0;max-width:100%;-webkit-overflow-scrolling:touch;border-radius:3px}
+.neck svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.wood{fill:var(--wood)} .inlay{fill:var(--inlay)}
+.win{fill:var(--accent);fill-opacity:.13;stroke:var(--accent);stroke-opacity:.55;stroke-width:1.5}
+.wire{stroke:var(--fret);stroke-width:2.4} .nut{stroke:var(--string);stroke-width:7}
+.str{stroke:var(--string);stroke-opacity:.8}
+.fnum,.sn{fill:var(--muted);font:500 12.5px var(--f-b);text-anchor:middle} .fnum.k{fill:var(--fg);font-weight:700}
+.sn{dominant-baseline:central}
+.d{stroke:rgba(0,0,0,.5);stroke-width:1}
+.d-root{fill:var(--c1)} .d-third{fill:var(--c3)} .d-fifth{fill:var(--c5)} .d-sev{fill:var(--c7)}
+.d-tone{fill:var(--wood);stroke:var(--ct);stroke-width:2}
+.d-ghost{fill:var(--wood);stroke:var(--ghost);stroke-width:1.5}
+.dl{fill:var(--dot-ink);font:600 13.5px var(--f-b);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dl.g{fill:var(--ghost)} .dl.m{fill:var(--ct)}
+.ring-cur{fill:none;stroke:#fff;stroke-width:3}
+.ring-ch{fill:none;stroke:var(--ch);stroke-width:2.5;stroke-dasharray:3.5 2.5}
+.tap{fill:transparent}
+.wl{fill:var(--accent);font:400 13px var(--f-d);text-anchor:middle;letter-spacing:.04em}
+.lk{stroke:var(--accent);stroke-width:3;stroke-linecap:round} .lkh{fill:var(--accent)}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.98rem}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:15px;height:15px;border-radius:50%;display:inline-block;flex:none}
+.sw.o{border:2px solid var(--ct)} .sw.r{border:2px dashed var(--ch)}
+
+/* tables */
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;font-size:.98rem;font-variant-numeric:tabular-nums;width:100%;min-width:480px}
+caption{caption-side:top;text-align:left;font-family:var(--f-sc);letter-spacing:.08em;color:var(--accent);padding-bottom:6px}
+th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-family:var(--f-sc);font-weight:400;letter-spacing:.06em;color:var(--muted);font-size:.92rem}
+td.s{font-weight:600;white-space:nowrap}
+td.n{white-space:nowrap}
+dl{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);gap:8px 22px;margin:0;max-width:78ch}
+dt{font-family:var(--f-d);color:var(--accent)}
+dd{margin:0}
+@media (max-width:520px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}}
+footer{color:var(--muted);font-size:.95rem;border-top:1px solid var(--line);padding-top:16px}
+</style>
+
+<div class="wrap">
+<nav class="rail" aria-label="Contents">
+  <div class="brand">Fret<i>Quest</i><small>Theory guide</small></div>
+  <a class="back" href="./">Back to the app</a>
+  <a class="back" href="theorie.html" lang="nl">Nederlands</a>
+  <div class="toc">
+    <a href="#intro"><b>·</b><span>How FretQuest works</span></a>
+    <a href="#h1"><b>I</b><span>Notes and octaves</span></a>
+    <a href="#h2"><b>II</b><span>Intervals and scale degrees</span></a>
+    <a href="#h3"><b>III</b><span>CAGED</span></a>
+    <a href="#h4"><b>IV</b><span>Pentatonic</span></a>
+    <a href="#h5"><b>V</b><span>Major, minor and keys</span></a>
+    <a href="#h6"><b>VI</b><span>Triads</span></a>
+    <a href="#h7"><b>VII</b><span>Seventh chords and arpeggios</span></a>
+    <a href="#h8"><b>VIII</b><span>Modes</span></a>
+    <a href="#h9"><b>IX</b><span>Harmonic minor</span></a>
+    <a href="#h10"><b>X</b><span>The whole neck</span></a>
+    <a href="#ear"><b>·</b><span>Ear training</span></a>
+    <a href="#formulas"><b>·</b><span>All formulas</span></a>
+    <a href="#glossary"><b>·</b><span>Glossary</span></a>
+  </div>
+</nav>
+
+<main>
+<header class="title">
+  <span class="eyebrow">Guide</span>
+  <h1>The theory behind the neck</h1>
+  <p class="lede">Everything FretQuest lets you practice, explained in ten chapters. Chapters I to X match steps I to X of the path in the app.</p>
+</header>
+
+<section class="ch" id="intro">
+  <div class="chhead"><span class="no">·</span><h2>How FretQuest works</h2><p>The idea, the colors and how to practice</p></div>
+  <p>A guitar neck looks like a collection of separate shapes: boxes, chords, scales, arpeggios. FretQuest treats them as one thing. Every shape consists of a <strong>root</strong> and a <strong>formula</strong>: a short list of scale degrees that says which notes belong to it. A minor pentatonic is the root A with the formula <span class="deg">1 ♭3 4 5 ♭7</span>. An A minor chord is the same root with <span class="deg">1 ♭3 5</span>.</p>
+  <p>If you know the scale degrees, you do not have to memorize shapes. You see a root, you know where the third and the fifth are, and you build the rest around them. That is why the app shows numbers instead of note names, and why each degree has the same color everywhere.</p>
+  <div class="legend" aria-label="Colors">
+    <span><i class="sw" style="background:var(--c1)"></i>gold: root (1)</span>
+    <span><i class="sw" style="background:var(--c3)"></i>copper: third (3 or ♭3)</span>
+    <span><i class="sw" style="background:var(--c5)"></i>silver: fifth (5)</span>
+    <span><i class="sw" style="background:var(--c7)"></i>patina: seventh (7 or ♭7)</span>
+    <span><i class="sw o"></i>open ring: other degrees</span>
+    <span><i class="sw r"></i>dashed ring: color note</span>
+  </div>
+  <figure data-fig="lees"><figcaption><b>Reading a diagram.</b> The low E string is at the bottom, the high e string at the top. The fret numbers are below the neck. The gold frame is the position you play in. The numbers are scale degrees relative to the root, here A.</figcaption></figure>
+  <h3>Where on the neck</h3>
+  <p>You can look at the same notes in five ways. In the app you choose this under Where on the neck.</p>
+  <dl>
+    <dt>Whole neck</dt><dd>Every place where the formula occurs. Good for an overview.</dd>
+    <dt>By position (CAGED)</dt><dd>A window of five frets around one of the five chord shapes. This lets you play without moving your hand.</dd>
+    <dt>Three notes per string</dt><dd>A pattern that runs diagonally across the neck, made for fast runs.</dd>
+    <dt>On three strings</dt><dd>Three adjacent strings. Mainly for triads.</dd>
+    <dt>On one string</dt><dd>The formula as a row along one string. Shows the distances.</dd>
+  </dl>
+  <h3>Three kinds of exercises</h3>
+  <ul>
+    <li><strong>On screen.</strong> You train your picture of the neck: naming notes, recognizing degrees, building a shape from memory. You can do this anywhere.</li>
+    <li><strong>By ear.</strong> The app plays a key and a note, and you recognize the degree. With headphones you can do this anywhere too.</li>
+    <li><strong>With guitar.</strong> The app listens through the microphone. You play a note, a degree or a whole shape.</li>
+  </ul>
+  <h3>Getting the most out of it</h3>
+  <ol>
+    <li>Read the chapter here, or the short explanation with the step in the app.</li>
+    <li>Look at the pattern in the Neck tab and play it.</li>
+    <li>Do the on-screen exercises of the step. There is nothing you have to pass before moving on: all steps are open.</li>
+    <li>Do the ear exercise of the step.</li>
+    <li>Pick up your guitar for the guitar exercises.</li>
+  </ol>
+  <p>Short and often works better than long and rarely. Ten minutes a day gets you further than an hour a week. The button for the daily session on the path lines up a varied mix: something new, something to go deeper into, something different for variety and something by ear. The app keeps a level for each exercise, from exploring through growing and solid to fluent, and matches the mix to it. What is solid comes back after 1, 3, 7, 14 and 30 days, so that it sticks. In every exercise, say the degree out loud or in your head: that links what you see to what you hear.</p>
+</section>
+
+<section class="ch" id="h1">
+  <div class="chhead"><span class="no">I</span><h2>Notes and octaves</h2><p>Every note on every string, without counting</p></div>
+  <h3>Twelve tones</h3>
+  <p>Western music uses twelve different tones. After that it starts again, an octave higher. On the guitar, each fret is one step in that row. Such a step is called a <strong>half step</strong>. Two frets is a <strong>whole step</strong>.</p>
+  <p>Seven of the twelve have a letter: A, B, C, D, E, F and G. These are the <strong>natural notes</strong>. Most natural notes are a whole step apart, so two frets. There are two exceptions: from <strong>E to F</strong> and from <strong>B to C</strong> is only one fret.</p>
+  <p>The five tones in between have no letter of their own. You name them after a neighbor. A <strong>sharp</strong> (♯) raises a note by one fret, a <strong>flat</strong> (♭) lowers it by one fret. So the fret between C and D is called C♯ or D♭. It is the same tone with two names. Which name you use depends on the key; that comes in chapter V.</p>
+  <figure data-fig="L0.0.0"><figcaption><b>The natural notes on the E and A strings.</b> Memorize these two strings first. Watch E–F and B–C: they are right next to each other.</figcaption></figure>
+  <h3>The tuning</h3>
+  <p>From low to high, the strings are tuned to E, A, D, G, B and e. Each string sounds five frets higher than the one before. So fret 5 on the E string is an A, the same tone as the open A string. There is one exception: the B string sounds only four frets higher than the G string. That one difference returns in every chapter, because it shifts every shape that crosses the B string by one fret.</p>
+  <p>On every string, fret 12 is the open string again, an octave higher. Everything you learn below fret 12 repeats above it.</p>
+  <h3>Octave shapes</h3>
+  <p>You do not have to learn every string separately. The same note an octave higher is always at a fixed distance. With two shapes you can find every note on the other strings, starting from the E and A strings.</p>
+  <div class="pair">
+    <figure data-fig="L0.1.0"><figcaption><b>From the E and A strings:</b> two strings up, two frets further.</figcaption></figure>
+    <figure data-fig="L0.2.0"><figcaption><b>From the D and G strings:</b> two strings up, three frets further. The extra fret comes from the B string.</figcaption></figure>
+  </div>
+  <figure data-fig="L0.3.0"><figcaption><b>Every C on the neck.</b> Two chains: E → D → B and A → G → e. The high e string is the same as the low E string.</figcaption></figure>
+  <div class="kern"><span class="lbl">In short</span><p>Each fret is a half step. E–F and B–C are next to each other. Each string is five frets higher than the one before, except the B string: four.</p></div>
+  <div class="app"><span class="lbl">In the app</span><p>Step I: Name the note, Find the note and Play the note. The goal is any note within a second.</p></div>
+</section>
+
+<section class="ch" id="h2">
+  <div class="chhead"><span class="no">II</span><h2>Intervals and scale degrees</h2><p>The fixed distances from a root</p></div>
+  <h3>What an interval is</h3>
+  <p>An <strong>interval</strong> is the distance between two tones, counted in half steps. On one string that is simply the number of frets. Each interval has its own sound, and that sound stays the same wherever you play it.</p>
+  <div class="tw"><table id="tIntervals"><caption>The twelve intervals</caption></table></div>
+  <h3>Scale degrees</h3>
+  <p>A <strong>scale degree</strong> is an interval measured from the root of the key. The numbers come from the major scale, which has seven notes, numbered 1 to 7. A flat before the number means one fret lower than in the major scale. So the <span class="deg">♭3</span> is one fret below the <span class="deg">3</span>. A sharp means one fret higher.</p>
+  <p>The major scale itself has a fixed sequence of whole and half steps: <strong>whole, whole, half, whole, whole, whole, half</strong>. From any root, that sequence gives you a major scale.</p>
+  <figure data-fig="majstr"><figcaption><b>C major along the A string.</b> Between 3 and 4 and between 7 and 1 there is one fret, everywhere else two.</figcaption></figure>
+  <figure data-fig="L1.0.0"><figcaption><b>All twelve degrees on one string.</b> This is the ruler that every shape comes from.</figcaption></figure>
+  <h3>Intervals as shapes across the strings</h3>
+  <p>You rarely play along a single string. So you learn each interval as a shape across two or three strings. Because each string sounds five frets higher, the <span class="deg">4</span> is always on the same fret, one string up. The rest lies around it.</p>
+  <div class="pair">
+    <figure data-fig="L1.1.0"><figcaption><b>One string higher.</b> The same fret is the 4. The 5 is two frets further: the power chord. The 3 and ♭3 are just below it.</figcaption></figure>
+    <figure data-fig="L1.2.0"><figcaption><b>Two strings higher.</b> The octave is two frets further. Directly above the root is the ♭7.</figcaption></figure>
+  </div>
+  <figure data-fig="L1.3.0"><figcaption><b>Across the B string.</b> From the G to the B string everything is one fret higher. The 3 is now directly above the root and the 4 one fret further.</figcaption></figure>
+  <h3>From root to target</h3>
+  <p>Do not count through the scale to find a degree. Work in three steps. First see the nearest root. Then take an anchor you know blind: the 5 or the octave. The target is always close to an anchor. The ♭7 is two frets below the octave, the 6 two frets above the 5, the 3 and ♭3 just below the 4. Correct for the B string last.</p>
+  <figure data-fig="L1.4.0"><figcaption><b>The anchors.</b> The arrows run from the root to the 5 and the octave, and from the octave back to the ♭7.</figcaption></figure>
+  <div class="kern"><span class="lbl">In short</span><p>A scale degree is a fixed distance from the root. Learn the distances as shapes around two anchors: the fifth and the octave.</p></div>
+  <div class="app"><span class="lbl">In the app</span><p>Step II: Find the degree with the power chord, Name the degree with all twelve intervals, and Hear the degree with 1 and 5.</p></div>
+</section>
+
+<section class="ch" id="h3">
+  <div class="chhead"><span class="no">III</span><h2>CAGED</h2><p>Five chord shapes that divide the neck</p></div>
+  <p>The five open chords C, A, G, E and D are also five <strong>shapes</strong>. You can move each shape: your index finger then takes the place of the nut. Move the E shape up three frets and you hear a G chord. The shape stays, the name of the chord changes.</p>
+  <p>A major chord consists of three notes: 1, 3 and 5. A minor chord has a <span class="deg">♭3</span> instead of the 3. Such a set of three is called a triad. In a chord grip, the same three notes often appear more than once.</p>
+  <figure data-fig="L2.0.0"><figcaption><b>The open C chord.</b> The colored notes are the ones you finger. The faint dots are the same chord tones that this grip leaves out.</figcaption></figure>
+  <h3>One chord, five places</h3>
+  <p>You can finger every chord in five places, each time with a different shape. The order along the neck is always <strong>C, A, G, E, D</strong>, and then it starts again. That is where the name comes from.</p>
+  <div class="pair" data-figs="L2.1"></div>
+  <figure data-fig="L2.2.0"><figcaption><b>C major across the whole neck.</b> Each grip begins where the previous one ends.</figcaption></figure>
+  <h3>Roots as hinges</h3>
+  <p>Two neighboring shapes always share a root. So from every root you can go two ways. That makes the roots your landmarks on the neck.</p>
+  <figure data-fig="L2.3.0"><figcaption><b>Only the roots.</b> C and A share the one on the A string, A and G on the G string, G and E on the E strings, E and D on the D string, D and C on the B string.</figcaption></figure>
+  <figure data-fig="L2.4.0"><figcaption><b>A minor.</b> The five minor shapes sit in the same places, with the ♭3 instead of the 3.</figcaption></figure>
+  <h3>From grip to position</h3>
+  <p>A <strong>position</strong> is the area of five frets around a grip. Every scale in the following chapters lies in such a position. That makes CAGED the framework for everything that follows: a pentatonic box or a mode is always a chord shape with notes around it.</p>
+  <div class="kern"><span class="lbl">In short</span><p>Five shapes cover the neck in the order C, A, G, E, D. For each shape, remember where the roots are.</p></div>
+  <div class="app"><span class="lbl">In the app</span><p>Step III: Build the shape in a position, major and minor, Hear the degree with major and minor, and Hear and find in a major position.</p></div>
+</section>
+
+<section class="ch" id="h4">
+  <div class="chhead"><span class="no">IV</span><h2>Pentatonic</h2><p>Chord tones plus two notes</p></div>
+  <p><strong>Pentatonic</strong> means five tones. The minor pentatonic scale is the minor chord <span class="deg">1 ♭3 5</span> with the <span class="deg">4</span> and the <span class="deg">♭7</span> added: <span class="deg">1 ♭3 4 5 ♭7</span>. It contains no half steps. That is why no note sounds wrong over a minor chord, and why this is the first scale for rock, blues and metal.</p>
+  <div class="pair">
+    <figure data-fig="L3.0.0"><figcaption><b>Start with the chord tones.</b> Box 1 of A minor, with only 1, ♭3 and 5 colored.</figcaption></figure>
+    <figure data-fig="L3.1.0"><figcaption><b>Add 4 and ♭7.</b> There are exactly two notes on each string.</figcaption></figure>
+  </div>
+  <h3>Five boxes</h3>
+  <p>Across the whole neck, the scale forms five boxes, one per CAGED shape. Each box shares its edge with the next. Learn them not as finger patterns but as degrees: on every string, know which of the two notes is the chord tone.</p>
+  <figure data-fig="L3.2.0"><figcaption><b>A minor pentatonic across the whole neck.</b></figcaption></figure>
+  <h3>Major pentatonic</h3>
+  <p>The major pentatonic scale is <span class="deg">1 2 3 5 6</span>. It has the same notes as the minor pentatonic scale three frets lower. So C major pentatonic and A minor pentatonic are the same five notes. Only the home base differs, and with it the degree of every note.</p>
+  <figure data-fig="L3.3.0"><figcaption><b>C major pentatonic.</b> The same box as A minor, with C as the root.</figcaption></figure>
+  <h3>The blue note</h3>
+  <p>Add the <span class="deg">♭5</span> to minor pentatonic and you have the blues scale. The ♭5 is a passing note: you play through it on the way to the 4 or the 5, and do not stay on it.</p>
+  <figure data-fig="blues"><figcaption><b>A blues.</b> The circled note is the ♭5.</figcaption></figure>
+  <div class="kern"><span class="lbl">In short</span><p>Minor pentatonic is 1 ♭3 4 5 ♭7. Major pentatonic is the same shape with the root three frets higher.</p></div>
+  <div class="app"><span class="lbl">In the app</span><p>Step IV: Name, Find and Build in the five positions, also with the blues scale, Hear the degree, Hear and find, and Land on the drone.</p></div>
+</section>
+
+<section class="ch" id="h5">
+  <div class="chhead"><span class="no">V</span><h2>Major, minor and keys</h2><p>Pentatonic plus two more notes</p></div>
+  <h3>The full scales</h3>
+  <p>The seven-note scales are the pentatonic scales with two notes added. Those two extra notes are each one fret from a note you already know.</p>
+  <ul>
+    <li><strong>Minor</strong> (also: natural minor or Aeolian) is <span class="deg">1 2 ♭3 4 5 ♭6 ♭7</span>. That is minor pentatonic plus the 2 and the ♭6.</li>
+    <li><strong>Major</strong> (also: Ionian) is <span class="deg">1 2 3 4 5 6 7</span>. That is major pentatonic plus the 4 and the 7.</li>
+  </ul>
+  <div class="pair">
+    <figure data-fig="L4.0.0"><figcaption><b>A minor.</b> The circled notes are the 2 and the ♭6.</figcaption></figure>
+    <figure data-fig="L4.1.0"><figcaption><b>C major.</b> The circled notes are the 4 and the 7.</figcaption></figure>
+  </div>
+  <h3>Relative keys</h3>
+  <p>A minor and C major have the same seven notes. They are called each other’s <strong>relative</strong> key. The root of the relative minor is always three frets below that of the major. Which of the two you hear depends on the note and the chord where the music comes home.</p>
+  <h3>Three notes per string</h3>
+  <p>You can also divide the same scale into three notes per string. The pattern then runs diagonally across the neck. There are only three fingerings per string: two whole steps, a whole and a half, or a half and a whole. This pattern is even for the picking hand and therefore suited to speed.</p>
+  <figure data-fig="L4.2.0"><figcaption><b>A minor, three notes per string, from the root.</b></figcaption></figure>
+  <h3>Keys and note names</h3>
+  <p>In a seven-note scale, each letter occurs exactly once. That determines whether you write a tone with a sharp or a flat. In E major the third note is called G♯ and not A♭, because the letter A is already used for the fourth note. The app follows this rule everywhere.</p>
+  <p>The number of sharps or flats is called the <strong>key signature</strong>. Go up a fifth and you add one sharp. Go down a fifth and you add one flat. That sequence is called the circle of fifths.</p>
+  <div class="tw"><table id="tKeys"><caption>The twelve major keys with their relative minor</caption></table></div>
+  <div class="kern"><span class="lbl">In short</span><p>Minor is pentatonic plus 2 and ♭6, major is pentatonic plus 4 and 7. Relative keys share their notes; the roots are three frets apart.</p></div>
+  <div class="app"><span class="lbl">In the app</span><p>Step V: Build the shape in positions and with three notes per string, Hear the degree in major and minor, and Hear and play.</p></div>
+</section>
+
+<section class="ch" id="h6">
+  <div class="chhead"><span class="no">VI</span><h2>Triads</h2><p>Three notes, four types, three inversions</p></div>
+  <h3>Construction</h3>
+  <p>A <strong>triad</strong> is the smallest chord: a root with a third and a fifth above it. You build it by stacking thirds. There are two kinds of thirds, major (4 frets) and minor (3 frets), and that gives four triads.</p>
+  <div class="tw"><table id="tTriads"><caption>The four triads</caption></table></div>
+  <p>Major and minor are the ones you use most. The only difference is the third: one fret. That one fret decides whether a chord sounds bright or dark.</p>
+  <figure data-fig="L5.0.0"><figcaption><b>C major on the G, B and e strings.</b> Three notes under three fingers.</figcaption></figure>
+  <h3>Inversions</h3>
+  <p>The three notes can be stacked in three orders. These are called <strong>inversions</strong>. In root position the 1 is at the bottom, in the first inversion the 3, in the second inversion the 5. It is still the same chord. Along the neck, the three follow each other and start again after twelve frets.</p>
+  <figure data-fig="L5.1.0"><figcaption><b>The three inversions of C major.</b> See where the root is: at the bottom, at the top or in the middle.</figcaption></figure>
+  <figure data-fig="L5.2.0"><figcaption><b>C minor.</b> Only the third drops one fret. The 1 and the 5 stay put.</figcaption></figure>
+  <div class="pair">
+    <figure data-fig="dim"><figcaption><b>C diminished.</b> Minor with a lowered fifth.</figcaption></figure>
+    <figure data-fig="aug"><figcaption><b>C augmented.</b> Major with a raised fifth. All three shapes are the same.</figcaption></figure>
+  </div>
+  <h3>Why this is the foundation</h3>
+  <p>Every scale and every larger chord is a triad with notes added. In a solo, the three notes of the triad are the places where a phrase comes to rest. If you can see the triad in a position, you know where you can land.</p>
+  <h3>Chords in a key</h3>
+  <p>On every note of a scale, stack two thirds from that same scale, and you get seven triads. Those are the chords that belong to the key. They are written with Roman numerals: uppercase for major, lowercase for minor, a small circle for diminished.</p>
+  <div class="tw"><table id="tDia"><caption>The chords of C major and A minor</caption></table></div>
+  <p>The pattern is the same in every major key: major on I, IV and V, minor on ii, iii and vi, diminished on vii. That lets you look at a chord progression and quickly see which key it is in.</p>
+  <p>In minor the order is i, ii°, III, iv, v, VI, VII. A minor and C major have the same chords; only the home base differs. In many songs the v is played as a major chord, so E instead of Em, because it pulls home more strongly. That comes from harmonic minor, chapter IX.</p>
+  <h3>From chord to chord</h3>
+  <p>A chord progression is a series of chords that goes round, for example Am – F – C – G. You do not have to jump across the neck to play it: every chord has a triad close to your hand. Notes that two chords share stay where they are. The rest move one or two frets on the same string. Add up all the frets, and the triad with the smallest total is the nearest.</p>
+  <div class="pair">
+    <figure data-fig="weg1"><figcaption><b>From Am to F.</b> The A and the C stay. Only the E moves up one fret, to the F.</figcaption></figure>
+    <figure data-fig="weg2"><figcaption><b>From F to C.</b> The C stays. The F drops one fret to the E, the A two frets to the G.</figcaption></figure>
+  </div>
+  <div class="kern"><span class="lbl">In short</span><p>Major is 1 3 5, minor 1 ♭3 5. Learn three shapes per set of three strings and move only the third. Every key has seven chords of its own.</p></div>
+  <div class="app"><span class="lbl">In the app</span><p>Step VI: Name the degree and Build the shape on three strings, Which one is this, Chords in the key, Nearest triad, and Hear the degree with major and minor.</p></div>
+</section>
+
+<section class="ch" id="h7">
+  <div class="chhead"><span class="no">VII</span><h2>Seventh chords and arpeggios</h2><p>Chord tones as landing points</p></div>
+  <h3>Seventh chords</h3>
+  <p>Stack one more third and you get a <strong>seventh chord</strong>: a triad with a 7 or ♭7 added. Four types occur in a key. From one to the next, one note changes each time.</p>
+  <div class="tw"><table id="tDia7"><caption>The seventh chords of C major and A minor</caption></table></div>
+  <div class="tw"><table id="tSevenths"><caption>The four seventh chords</caption></table></div>
+  <h3>Arpeggios</h3>
+  <p>An <strong>arpeggio</strong> is a chord that you play note by note. In a solo, these are the notes that fit the chord underneath exactly. A phrase that ends on a chord tone sounds finished. A phrase that ends on another note asks to continue.</p>
+  <div class="pair">
+    <figure data-fig="L6.0.0"><figcaption><b>Am7:</b> 1 ♭3 5 ♭7.</figcaption></figure>
+    <figure data-fig="L6.2.0"><figcaption><b>A7:</b> 1 3 5 ♭7. Only the third differs.</figcaption></figure>
+  </div>
+  <figure data-fig="L6.1.0"><figcaption><b>The arpeggio is already in the box.</b> Minor pentatonic is the m7 arpeggio plus the 4. Leave out the 4 and you are playing only chord tones.</figcaption></figure>
+  <div class="pair">
+    <figure data-fig="maj7"><figcaption><b>Cmaj7:</b> 1 3 5 7.</figcaption></figure>
+    <figure data-fig="m7b5"><figcaption><b>Bm7♭5:</b> 1 ♭3 ♭5 ♭7.</figcaption></figure>
+  </div>
+  <div class="kern"><span class="lbl">In short</span><p>A seventh chord is a triad with a 7 or ♭7. An arpeggio gives you the notes a phrase can land on.</p></div>
+  <div class="app"><span class="lbl">In the app</span><p>Step VII: Build the shape with m7 and dominant 7, Which one is this, Run the shape, and Hear the degree with m7.</p></div>
+</section>
+
+<section class="ch" id="h8">
+  <div class="chhead"><span class="no">VIII</span><h2>Modes</h2><p>The same shapes, one color note per mode</p></div>
+  <h3>Where they come from</h3>
+  <p>Play the notes of C major, but treat D as the home base. You hear a different scale: D Dorian. In this way every major scale gives you seven <strong>modes</strong>, one for each starting note. They have the same notes and therefore the same shapes on the neck. What changes is which note sounds like the root.</p>
+  <div class="pair">
+    <figure data-fig="L7.0.0"><figcaption><b>C major.</b></figcaption></figure>
+    <figure data-fig="L7.0.1"><figcaption><b>D Dorian.</b> The same notes, D is now the 1.</figcaption></figure>
+  </div>
+  <h3>How to remember them</h3>
+  <p>Comparing with the parent scale explains where modes come from, but helps little when you play. It works better to compare them on <strong>the same root</strong> with what you already know. Then almost every mode is simply major or minor with one different note. That note is called the <strong>color note</strong>: it makes the mode recognizable.</p>
+  <div class="tw"><table id="tModes"><caption>The seven modes</caption></table></div>
+  <div class="pair">
+    <figure data-fig="L7.1.0"><figcaption><b>A Dorian.</b> Minor with a 6 instead of a ♭6.</figcaption></figure>
+    <figure data-fig="L7.1.1"><figcaption><b>A Phrygian.</b> Minor with a ♭2 instead of a 2.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure data-fig="L7.2.0"><figcaption><b>A Mixolydian.</b> Major with a ♭7.</figcaption></figure>
+    <figure data-fig="L7.2.1"><figcaption><b>A Lydian.</b> Major with a ♯4.</figcaption></figure>
+  </div>
+  <h3>How to use a mode</h3>
+  <p>Play the pentatonic box you know, minor or major. Add the color note and land on it so you can hear it. The second extra note will follow by itself. A mode only comes into its own when the root is clear. So practice over a drone or over a single chord that keeps sounding.</p>
+  <div class="kern"><span class="lbl">In short</span><p>A mode is not a new shape. It is major or minor with one color note: Dorian the 6, Phrygian the ♭2, Lydian the ♯4, Mixolydian the ♭7.</p></div>
+  <div class="app"><span class="lbl">In the app</span><p>Step VIII: Find the degree on the color note, Which one is this, Land on the drone, and Hear the degree in Dorian, Phrygian and Mixolydian.</p></div>
+</section>
+
+<section class="ch" id="h9">
+  <div class="chhead"><span class="no">IX</span><h2>Harmonic minor</h2><p>With Phrygian dominant, the sound of neoclassical metal</p></div>
+  <h3>Why the 7 goes up</h3>
+  <p>In natural minor, the chord on the fifth degree is minor. In A minor that is Em. That chord pulls only weakly back to Am. Raise the <span class="deg">♭7</span> to the <span class="deg">7</span> and the chord becomes major: E, or E7. The new note, G♯, is one fret below the root and pulls strongly toward it. The resulting scale is called <strong>harmonic minor</strong>: <span class="deg">1 2 ♭3 4 5 ♭6 7</span>.</p>
+  <p>Between the ♭6 and the 7 there is now a jump of three frets. That jump gives the scale its distinctive sound.</p>
+  <figure data-fig="L8.0.0"><figcaption><b>A harmonic minor.</b> The circled note is the 7. Otherwise it is ordinary minor.</figcaption></figure>
+  <h3>Phrygian dominant</h3>
+  <p>Start harmonic minor on its fifth degree and you get <strong>Phrygian dominant</strong>: <span class="deg">1 ♭2 3 4 5 ♭6 ♭7</span>. Seen from the new root, it is Phrygian with a major third. You use it over the major chord on the fifth degree of a minor key: in A minor, that means E Phrygian dominant over the E chord.</p>
+  <figure data-fig="L8.1.0"><figcaption><b>E Phrygian dominant.</b> The same notes as A harmonic minor. The circled notes are the ♭2 and the 3.</figcaption></figure>
+  <figure data-fig="hminnps"><figcaption><b>A harmonic minor, three notes per string.</b> Watch the jump of three frets between the ♭6 and the 7.</figcaption></figure>
+  <div class="kern"><span class="lbl">In short</span><p>Harmonic minor is minor with a major 7. Phrygian dominant is the same scale from the fifth degree, for use over the V chord.</p></div>
+  <div class="app"><span class="lbl">In the app</span><p>Step IX: Build the shape, Name the degree, Run the shape with three notes per string, and Hear the degree in both scales.</p></div>
+</section>
+
+<section class="ch" id="h10">
+  <div class="chhead"><span class="no">X</span><h2>The whole neck</h2><p>Letting go of positions and connecting them</p></div>
+  <p>Knowing five positions is not yet freedom on the neck. That comes when you can walk from one position into the next without thinking. There are three directions in which to practice this.</p>
+  <dl>
+    <dt>Vertical</dt><dd>Within one position, from the low to the high strings. You know this from the previous chapters.</dd>
+    <dt>Horizontal</dt><dd>Along one string or a few strings. You see the scale as whole and half steps and cross positions.</dd>
+    <dt>Diagonal</dt><dd>With three notes per string, or by moving up a position on each string. This covers the whole neck in one run.</dd>
+  </dl>
+  <figure data-fig="L9.0.0"><figcaption><b>A minor along the G string.</b> The distances are the same as on any other string.</figcaption></figure>
+  <figure data-fig="diag"><figcaption><b>A minor, three notes per string from the ♭3.</b> The pattern runs from position to position.</figcaption></figure>
+  <h3>The net of chord tones</h3>
+  <p>The chord tones cover the whole neck like a net. Wherever your hand is, there is a 1, ♭3 or 5 within two frets. If you can see that net, you can land a phrase anywhere.</p>
+  <figure data-fig="L9.1.0"><figcaption><b>The chord tones of A minor.</b></figcaption></figure>
+  <h3>From knowledge to music</h3>
+  <ul>
+    <li>Choose one key and stay in it for a week.</li>
+    <li>Turn on a drone or a chord loop and play short phrases of three to five notes.</li>
+    <li>End each phrase on a degree you chose beforehand. Start with 1, 3 and 5.</li>
+    <li>Move the same phrase to the next position.</li>
+  </ul>
+  <div class="kern"><span class="lbl">In short</span><p>Practice in three directions and look at the net of chord tones. The positions then become one map.</p></div>
+  <div class="app"><span class="lbl">In the app</span><p>Step X: Find the degree across the whole neck, Name the degree along one string, Shape switch and Position shift between two neighboring positions, Land on the drone, and Hear the degree with all twelve intervals.</p></div>
+</section>
+
+<section class="ch" id="ear">
+  <div class="chhead"><span class="no">·</span><h2>Ear training</h2><p>Hearing what a degree does</p></div>
+  <p>Knowing the neck is only useful when you can hear in advance what you are about to play. For that you train your ear in the same way as your eye: on scale degrees relative to a root. A <span class="deg">♭3</span> sounds like a ♭3 in every key. You learn to recognize that sound the way you recognize a color.</p>
+  <h3>Rest and tension</h3>
+  <p>Every degree has its own character within the key. Some rest, others want to go somewhere. Listen for that instead of counting distances.</p>
+  <div class="tw"><table id="tEar"><caption>How the degrees sound over a root</caption></table></div>
+  <h3>How to practice</h3>
+  <ol>
+    <li>Listen to the key until you can hum the root.</li>
+    <li>Hear the note and ask yourself: does it rest, or does it want to go somewhere?</li>
+    <li>In your head, sing from the note back to the root. The number of steps tells you the degree.</li>
+    <li>Check with the Root button.</li>
+  </ol>
+  <p>Start with 1 and 5, then the triad, then pentatonic. You learn each new degree by putting it next to one you already recognize.</p>
+  <div class="app"><span class="lbl">In the app</span><p>Hear the degree and Hear and find work without a guitar. Hear and play uses the microphone. On the path there is a By ear card for you every day.</p></div>
+</section>
+
+<section class="ch" id="formulas">
+  <div class="chhead"><span class="no">·</span><h2>All formulas</h2><p>Every pattern in the app, with the notes from A</p></div>
+  <div class="tw"><table id="tAll"></table></div>
+</section>
+
+<section class="ch" id="glossary">
+  <div class="chhead"><span class="no">·</span><h2>Glossary</h2><p>The terms the app uses</p></div>
+  <dl>
+    <dt>Arpeggio</dt><dd>A chord played note by note.</dd>
+    <dt>Box</dt><dd>A pentatonic scale within one position.</dd>
+    <dt>CAGED</dt><dd>The five movable chord shapes C, A, G, E and D.</dd>
+    <dt>Chord tone</dt><dd>A note that is in the chord: usually the 1, the third and the fifth.</dd>
+    <dt>Color note</dt><dd>The note that sets a mode apart from ordinary major or minor.</dd>
+    <dt>Drone</dt><dd>A sustained root over which you play or listen.</dd>
+    <dt>Fifth</dt><dd>Degree 5, seven frets above the root.</dd>
+    <dt>Formula</dt><dd>The degrees that make up a scale or chord.</dd>
+    <dt>Half step</dt><dd>One fret. A whole step is two frets.</dd>
+    <dt>Interval</dt><dd>The distance between two tones.</dd>
+    <dt>Inversion</dt><dd>The order in which the notes of a chord are stacked.</dd>
+    <dt>Mode</dt><dd>A scale with the same notes as a major scale, but with a different root.</dd>
+    <dt>Natural note</dt><dd>A note with its own letter, without a sharp or flat.</dd>
+    <dt>Pattern</dt><dd>The notes you practice: an interval, chord, arpeggio or scale.</dd>
+    <dt>Position</dt><dd>An area of five frets around a CAGED shape.</dd>
+    <dt>Progression</dt><dd>A series of chords that goes round, such as Am – F – C – G.</dd>
+    <dt>Relative key</dt><dd>The major and minor key that share the same notes.</dd>
+    <dt>Root</dt><dd>The note a scale or chord is named after. Degree 1.</dd>
+    <dt>Scale degree</dt><dd>A note named by its distance from the root: 1, ♭3, 5 and so on.</dd>
+    <dt>Seventh</dt><dd>Degree 7 or ♭7.</dd>
+    <dt>Sharp and flat</dt><dd>♯ raises a note by one fret, ♭ lowers it by one fret.</dd>
+    <dt>Third</dt><dd>Degree 3 (major) or ♭3 (minor). Decides whether a chord is major or minor.</dd>
+  </dl>
+</section>
+
+<footer>FretQuest. All diagrams and tables are calculated from the same formulas as the app.</footer>
+</main>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const mod=(n,m=12)=>((n%m)+m)%m, rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ================= theorie ================= */
+const NOTE=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const OPEN=[40,45,50,55,59,64];            // snaar 0 = lage E
+const SNAME=['E','A','D','G','B','e'];
+const MAXF=15;
+const DEGN=['1','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7'];
+const GROUPS={int:'Intervallen',tri:'Drieklanken',arp:'Arpeggio’s',pent:'Pentatonisch',mode:'Ladders en modi',metal:'Metal-kleuren'};
+/* par = afstand van de grondtoon naar de grondtoon van de verwante majeurladder; die bepaalt waar de vijf posities liggen */
+const F={
+  pow:{g:'int',n:'Power chord (1–5)',iv:[0,7],par:0},
+  chr:{g:'int',n:'All 12 intervals',iv:[0,1,2,3,4,5,6,7,8,9,10,11],par:0},
+  maj:{g:'tri',n:'Major triad',iv:[0,4,7],par:0},
+  min:{g:'tri',n:'Minor triad',iv:[0,3,7],par:3},
+  dim:{g:'tri',n:'Diminished triad',iv:[0,3,6],par:1},
+  aug:{g:'tri',n:'Augmented triad',iv:[0,4,8],par:0,lab:{8:'♯5'}},
+  maj7:{g:'arp',n:'Maj7 arpeggio',iv:[0,4,7,11],par:0},
+  dom7:{g:'arp',n:'Dominant 7 arpeggio',iv:[0,4,7,10],par:5},
+  m7:{g:'arp',n:'Minor 7 arpeggio',iv:[0,3,7,10],par:3},
+  m7b5:{g:'arp',n:'m7♭5 arpeggio',iv:[0,3,6,10],par:1},
+  pmin:{g:'pent',n:'Minor pentatonic',iv:[0,3,5,7,10],par:3},
+  pmaj:{g:'pent',n:'Major pentatonic',iv:[0,2,4,7,9],par:0},
+  blues:{g:'pent',n:'Blues scale',iv:[0,3,5,6,7,10],par:3,ch:[6],tip:'Minor pentatonic with the ♭5 as a passing note.'},
+  ion:{g:'mode',n:'Major (Ionian)',iv:[0,2,4,5,7,9,11],par:0,ch:[5,11],tip:'Major pentatonic plus 4 and 7.'},
+  dor:{g:'mode',n:'Dorian',iv:[0,2,3,5,7,9,10],par:10,ch:[9],tip:'Minor with a major 6. Minor pentatonic plus 2 and 6.'},
+  phr:{g:'mode',n:'Phrygian',iv:[0,1,3,5,7,8,10],par:8,ch:[1],tip:'Minor with a ♭2, a half step above the root. Dark and menacing.'},
+  lyd:{g:'mode',n:'Lydian',iv:[0,2,4,6,7,9,11],par:7,ch:[6],lab:{6:'♯4'},tip:'Major with a ♯4. Major pentatonic plus ♯4 and 7.'},
+  mix:{g:'mode',n:'Mixolydian',iv:[0,2,4,5,7,9,10],par:5,ch:[10],tip:'Major with a ♭7. The sound of blues rock and hard rock riffs.'},
+  aeo:{g:'mode',n:'Minor (Aeolian)',iv:[0,2,3,5,7,8,10],par:3,ch:[8],tip:'Minor pentatonic plus 2 and ♭6.'},
+  loc:{g:'mode',n:'Locrian',iv:[0,1,3,5,6,8,10],par:1,ch:[1,6],tip:'Minor with a ♭2 and ♭5. Unstable, rarely used as a key.'},
+  hmin:{g:'metal',n:'Harmonic minor',iv:[0,2,3,5,7,8,11],par:3,ch:[11],tip:'Minor with a major 7. The gap from ♭6 to 7 gives it the neoclassical sound.'},
+  phd:{g:'metal',n:'Phrygian dominant',iv:[0,1,4,5,7,8,10],par:8,ch:[1,4],tip:'Phrygian with a major third. The fifth mode of harmonic minor.'}
+};
+const deg=(fid,iv)=>(F[fid].lab&&F[fid].lab[iv])||DEGN[iv];
+function ivClass(fid,iv){const a=F[fid].iv;
+  if(iv===0)return'root'; if(iv===3||iv===4)return'third';
+  if(iv===7||((iv===6||iv===8)&&!a.includes(7)))return'fifth';
+  if(iv===10||iv===11)return'sev'; return'tone';}
+const isMinor=fid=>F[fid].iv.includes(3)&&!F[fid].iv.includes(4);
+const chordSet=fid=>F[fid].iv.filter(iv=>['root','third','fifth'].includes(ivClass(fid,iv)));
+const pentSet=fid=>{const p=isMinor(fid)?[0,3,5,7,10]:[0,2,4,7,9];return F[fid].iv.filter(iv=>p.includes(iv)||chordSet(fid).includes(iv));};
+const mk=(s,f,root)=>({s,f,iv:mod(OPEN[s]+f-root),midi:OPEN[s]+f});
+const key=n=>n.s+':'+n.f;
+
+/* De vijf posities: vensters van vijf frets, geplaatst op de verwante majeurladder. Binnen zo'n venster komt elke toonhoogte precies één keer voor. */
+function posLos(fid,root){const b=mod(root+F[fid].par-4);return[-3,-1,1,4,6].map(o=>mod(b+o)).sort((a,b)=>a-b);}
+function shapeName(notes,fid){
+  if(F[fid].iv.includes(6)&&!F[fid].iv.includes(7))return'';   // verminderde kwint: geen gangbare CAGED-naam
+  const r=new Set(notes.filter(n=>n.iv===0).map(n=>n.s)),h=s=>r.has(s);
+  const L=h(0)&&h(2)?'E':h(2)&&h(4)?'D':h(1)&&h(4)?'C':h(1)&&h(3)?'A':h(0)&&h(3)?'G':h(5)&&h(2)?'E':h(5)&&h(3)?'G':'';
+  return L?L+(isMinor(fid)?'m':'')+' shape':'';}
+function getLens(fid,root,lens){
+  const f=F[fid],set=new Set(f.iv);let notes=[],win=null,name='hele hals';
+  const add=(s,fr)=>{const n=mk(s,fr,root);if(set.has(n.iv))notes.push(n);};
+  if(lens.t==='pos'){const lo=posLos(fid,root)[lens.i||0];win={start:lo,end:lo+4};
+    for(let s=0;s<6;s++)for(let fr=lo;fr<=lo+4;fr++){if(s===3&&fr===lo+4)continue;add(s,fr);}
+    const sn=shapeName(notes,fid);name='positie '+((lens.i||0)+1)+(sn?' · '+sn:'');}
+  else if(lens.t==='nps'&&f.iv.length===7){const k=lens.i||0,pc=mod(root+f.iv[k]);const build=st=>{let m=st;const seq=[];while(seq.length<18){if(set.has(mod(m-root)))seq.push(m);m++;}return seq.map((p,j)=>mk(Math.floor(j/3),p-OPEN[Math.floor(j/3)],root));};
+    notes=build(40+mod(pc-4));if(notes.some(n=>n.f<0))notes=build(52+mod(pc-4));
+    const fs=notes.map(n=>n.f);win={start:Math.min(...fs),end:Math.max(...fs)};name='3 per snaar vanaf '+deg(fid,f.iv[k]);}
+  else if(lens.t==='set'){const a=lens.i||0;for(let s=a;s<a+3;s++)for(let fr=0;fr<=MAXF;fr++)add(s,fr);
+    /* drieklanken: alleen complete liggingen (één noot per snaar, drie verschillende trappen, binnen vier frets); losse noten aan de rand vervallen */
+    if(f.iv.length===3){const by=[0,1,2].map(k=>notes.filter(n=>n.s===a+k)),keep=new Set();
+      for(const x of by[0])for(const y of by[1])for(const z of by[2]){const fs=[x.f,y.f,z.f];
+        if(new Set([x.iv,y.iv,z.iv]).size===3&&Math.max(...fs)-Math.min(...fs)<=4)[x,y,z].forEach(n=>keep.add(key(n)));}
+      notes=notes.filter(n=>keep.has(key(n)));}name='snaren '+SNAME.slice(a,a+3).join('-');}
+  else if(lens.t==='str'){const s=lens.i||0;for(let fr=0;fr<=MAXF;fr++)add(s,fr);name=SNAME[s]+'-snaar';}
+  else{for(let s=0;s<6;s++)for(let fr=0;fr<=MAXF;fr++)add(s,fr);}
+  return{notes,win,name,hi:Math.max(MAXF,...notes.map(n=>n.f+1))};}
+const LENS={all:'Hele hals',pos:'CAGED-positie',nps:'3 noten per snaar',set:'Snaarset',str:'Eén snaar'};
+const lensCount={all:0,pos:5,nps:7,set:4,str:6};
+
+/* ================= hals tekenen ================= */
+function board(o){
+  const lo=o.lo||0,hi=o.hi||MAXF,FW=54,OW=38,RH=33,T=o.wins?30:12,L=22;const cols=[];let x=L;
+  if(lo===0){cols.push({f:0,x0:x,x1:x+OW});x+=OW;}
+  for(let f=Math.max(1,lo);f<=hi;f++){cols.push({f,x0:x,x1:x+FW});x+=FW;}
+  const W=x+8,H=T+RH*6+22,y=s=>T+RH*(5-s)+RH/2,col=f=>cols[f-lo];
+  const bx0=lo===0?cols[0].x1:cols[0].x0,bx1=cols[cols.length-1].x1;
+  let g=`<rect class="wood" x="${bx0}" y="${T}" width="${bx1-bx0}" height="${RH*6}" rx="3"/>`;
+  for(const c of cols){const cx=(c.x0+c.x1)/2;
+    const dia=cy=>`<circle class="inlay" cx="${cx}" cy="${cy}" r="7.5"/>`;
+    if([3,5,7,9,15,17,19].includes(c.f))g+=dia(T+RH*3);
+    if(c.f===12)g+=dia(T+RH*1.5)+dia(T+RH*4.5);
+    if(c.f>=1)g+=`<line class="wire" x1="${c.x1}" y1="${T}" x2="${c.x1}" y2="${T+RH*6}"/>`;
+    g+=`<text class="fnum${[3,5,7,9,12,15,17,19].includes(c.f)?' k':''}" x="${cx}" y="${H-5}">${c.f}</text>`;}
+  g+=`<line class="${lo===0?'nut':'wire'}" x1="${bx0}" y1="${T}" x2="${bx0}" y2="${T+RH*6}"/>`;
+  for(let s=0;s<6;s++){g+=`<line class="str" x1="${bx0}" y1="${y(s)}" x2="${bx1}" y2="${y(s)}" stroke-width="${(2.7-s*.34).toFixed(2)}"/>`;
+    g+=`<text class="sn" x="${L/2}" y="${y(s)}">${SNAME[s]}</text>`;}
+  if(o.win){const a=col(Math.max(o.win.start,lo)),b=col(Math.min(o.win.end,hi));if(a&&b)g+=`<rect class="win" x="${a.x0+2}" y="${T-7}" width="${b.x1-a.x0-4}" height="${RH*6+14}" rx="8"/>`;}
+  (o.wins||[]).forEach((w,i)=>{const a=col(Math.max(w.start,lo)),b=col(Math.min(w.end,hi));if(!a||!b)return;
+    g+=`<rect class="win" x="${a.x0+3}" y="${T-7}" width="${b.x1-a.x0-6}" height="${RH*6+14}" rx="8"/><text class="wl" x="${(a.x0+b.x1)/2}" y="${T-13}">${w.label}</text>`;});
+  for(const d of o.dots||[]){const c=col(d.f);if(!c)continue;const cx=(c.x0+c.x1)/2,cy=y(d.s);
+    if(d.ring)g+=`<circle class="ring-${d.ring}" cx="${cx}" cy="${cy}" r="${d.ring==='ch'?16:17.5}"/>`;
+    g+=`<circle class="d d-${d.cls}" cx="${cx}" cy="${cy}" r="12.5"/>`;
+    if(d.label)g+=`<text class="dl${d.cls==='ghost'?' g':(d.cls==='miss'||d.cls==='tone')?' m':''}" x="${cx}" y="${cy+.5}">${d.label}</text>`;}
+  for(const k of o.links||[]){const ca=col(k.a[1]),cb=col(k.b[1]);if(!ca||!cb)continue;
+    const x1=(ca.x0+ca.x1)/2,y1=y(k.a[0]),x2=(cb.x0+cb.x1)/2,y2=y(k.b[0]),d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d,ex=x2-ux*16,ey=y2-uy*16;
+    g+=`<line class="lk" x1="${x1+ux*15}" y1="${y1+uy*15}" x2="${ex}" y2="${ey}"/><path class="lkh" d="M${ex+ux*3} ${ey+uy*3}L${ex-ux*8-uy*5} ${ey-uy*8+ux*5}L${ex-ux*8+uy*5} ${ey-uy*8-ux*5}Z"/>`;}
+  for(const m of o.xs||[]){const c=col(m.f);if(!c)continue;const cx=(c.x0+c.x1)/2,cy=y(m.s);
+    g+=`<path class="xm" d="M${cx-8} ${cy-8}L${cx+8} ${cy+8}M${cx+8} ${cy-8}L${cx-8} ${cy+8}"/>`;}
+  for(const c of cols)for(let s=0;s<6;s++)g+=`<rect class="tap" data-s="${s}" data-f="${c.f}" x="${c.x0}" y="${y(s)-RH/2}" width="${c.x1-c.x0}" height="${RH}"/>`;
+  return`<svg viewBox="0 0 ${W} ${H}"${o.fit?` style="max-width:${W}px;min-width:${Math.min(W,300)}px"`:''} role="img" aria-label="Guitar neck, fret ${lo} to ${hi}">${g}</svg>`;}
+function onTap(el,fn){el.addEventListener('click',e=>{const t=e.target.closest('.tap');if(t)fn(+t.dataset.s,+t.dataset.f);});}
+/* Nootnamen per toonsoort: elke trap krijgt zijn eigen letter (de 3 van E is G♯, niet A♭). De grondtoon krijgt de naam
+   die de minste kruisen en mollen oplevert. Noten buiten de formule volgen de richting van de toonsoort. */
+const LPC=[0,2,4,5,7,9,11],LET='CDEFGAB',ACC={'-1':'♭','0':'','1':'♯'};
+const SHARP=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],FLAT=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const spellCache={};
+function spell(fid,root){const k=fid+':'+root;if(spellCache[k])return spellCache[k];
+  let best=null;
+  for(let L=0;L<7;L++){const ra=mod(root-LPC[L]+6)-6;if(Math.abs(ra)>1)continue;
+    const m={};let cost=0,dir=0;
+    for(const iv of F[fid].iv){const d=parseInt(deg(fid,iv).replace(/[^0-9]/g,''),10)-1,l=(L+d)%7,pc=mod(root+iv),a=mod(pc-LPC[l]+6)-6;
+      if(Math.abs(a)>1){cost+=10;continue;}m[pc]=LET[l]+ACC[a];cost+=Math.abs(a);dir+=a;}
+    if(LET[L]+ACC[ra]===NOTE[root])cost-=0.5;
+    if(!best||cost<best.cost)best={cost,m,dir};}
+  const fb=best.dir>0?SHARP:best.dir<0?FLAT:NOTE;
+  for(let pc=0;pc<12;pc++)if(!best.m[pc])best.m[pc]=fb[pc];
+  return spellCache[k]=best.m;}
+const nn=(pc,fid,root)=>spell(fid,root)[mod(pc)];
+const rn=(root,fid)=>nn(root,fid,root);
+function nd(n,fid,lab,extra){return Object.assign({s:n.s,f:n.f,cls:ivClass(fid,n.iv),label:lab==='deg'?deg(fid,n.iv):lab==='note'?nn(n.midi,fid,n.midi-n.iv):''},extra||{});}
+
+/* ================= geluid ================= */
+/* Getokkelde snaar: per noot één keer uitgerekend (boventonen die elk in hun eigen tempo uitsterven) en daarna bewaard.
+   Alles wordt in de app zelf opgewekt, dus het werkt ook zonder internet. */
+const Au={ctx:null,dr:null,drRoot:null,bufs:{},live:new Set(),
+  ensure(){if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;this.ctx=new C();
+      this.out=this.ctx.createGain();this.out.gain.value=.9;this.out.connect(this.ctx.destination);}
+    if(this.ctx.state==='suspended')this.ctx.resume();
+    if(!this.warm){this.warm=1;/* de noten vast klaarzetten op rustige momenten, zodat de eerste keer afspelen niet hapert */
+      let m=40;const step=()=>{if(m>88)return;this.buf(m++);(window.requestIdleCallback||setTimeout)(step,{timeout:400});};setTimeout(step,300);}
+    return this.ctx;},
+  buf(midi){if(this.bufs[midi])return this.bufs[midi];
+    const sr=24000,f0=440*Math.pow(2,(midi-69)/12),T=Math.max(.9,Math.min(2.4,2.5-(midi-40)*.028)),N=Math.round(sr*(T+.5)),b=this.ctx.createBuffer(1,N,sr),d=b.getChannelData(0);
+    let peak=0;
+    for(let k=1;k<=24;k++){const f=k*f0*Math.sqrt(1+.00002*k*k);if(f>5200)break;
+      const a=Math.abs(Math.sin(Math.PI*k*.19))/Math.pow(k,1.15);if(a<.004)continue;
+      const tau=T/(1+.42*(k-1)),w=2*Math.PI*f/sr,dec=Math.exp(-1/(tau*sr));let env=a,y1=0,y2=-Math.sin(w);const c2=2*Math.cos(w);
+      const stop=a*.0008;for(let n=0;n<N&&env>stop;n++){const y=c2*y1-y2;y2=y1;y1=y;d[n]+=y*env;env*=dec;}}
+    const att=Math.round(sr*.004),rel=Math.round(sr*.08);
+    for(let n=0;n<N;n++){if(n<att)d[n]*=n/att;if(n>N-rel)d[n]*=(N-n)/rel;const v=Math.abs(d[n]);if(v>peak)peak=v;}
+    for(let n=0;n<N;n++)d[n]*=.55/peak;
+    return this.bufs[midi]=b;},
+  /* speel één noot, 'na' seconden vanaf nu */
+  note(midi,na,gain){const c=this.ensure();if(!c)return;const src=c.createBufferSource(),g=c.createGain();src.buffer=this.buf(midi);g.gain.value=gain==null?.8:gain;
+    src.connect(g);g.connect(this.out);src.start(c.currentTime+(na||0));this.live.add(src);src.onended=()=>this.live.delete(src);},
+  pluck(midi){this.note(midi,0);},
+  seq(midis,stap,na){midis.forEach((m,i)=>this.note(m,(na||0)+i*(stap||.26)));return (na||0)+midis.length*(stap||.26);},
+  /* de toonsoort neerzetten: het akkoord van het materiaal, als een rustige aanslag */
+  chord(root,fid,na){const T=60+mod(root),cs=chordSet(fid),th=cs.filter(v=>v===3||v===4),fi=cs.find(v=>v>=6&&v<=8)||7;
+    const ms=[T-12,T-12+fi,T].concat(th.length===1?[T+th[0]]:[],[T+fi]);ms.forEach((m,i)=>this.note(m,(na||0)+i*.045,.5));},
+  hush(){this.live.forEach(x=>{try{x.stop();}catch(e){}});this.live.clear();},
+  /* drone: grondtoon, kwint en octaaf. hoog=true legt hem in het middenregister, zodat hij ook op een telefoonspeaker hoorbaar is. */
+  drone(root,hoog,vol){this.stopDrone();const c=this.ensure();if(!c)return;const g=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=hoog?900:700;
+    g.gain.value=.0001;g.gain.exponentialRampToValueAtTime(vol||(hoog?.05:.11),c.currentTime+.6);lp.connect(g);g.connect(this.out);
+    const base=hoog?48+mod(root):40+mod(root-4),os=[base,base+7,base+12].map((m,i)=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=440*Math.pow(2,(m-69)/12);o.detune.value=i*4-4;o.connect(lp);o.start();return o;});
+    this.dr={g,os};this.drRoot=root;},
+  stopDrone(){if(!this.dr)return;const d=this.dr;this.dr=null;this.drRoot=null;try{d.g.gain.exponentialRampToValueAtTime(.0001,this.ctx.currentTime+.2);d.os.forEach(o=>o.stop(this.ctx.currentTime+.25));}catch(e){}}
+};
+
+/* ================= uitleg: het denkmodel per stap ================= */
+const P=(s,f,label,cls,ring)=>({s,f,label,cls:cls||'tone',ring});
+const posAt=(fid,root,lo)=>{const a=posLos(fid,root);let bi=0;a.forEach((v,i)=>{if(Math.abs(v-lo)<Math.abs(a[bi]-lo))bi=i;});return bi;};
+/* een lens als diagram; only = alleen deze trappen gekleurd, ring = deze trappen omcirkeld */
+function LB(fid,root,lens,o){o=o||{};if(lens.t==='pos'&&lens.at!=null)lens={t:'pos',i:posAt(fid,root,lens.at)};
+  const L=getLens(fid,root,lens),crop=!!L.win;
+  return{fit:1,lo:crop?Math.max(0,L.win.start-1):0,hi:crop?L.win.end+1:L.hi,win:L.win,cap:o.cap,
+    dots:L.notes.map(n=>o.only&&!o.only.includes(n.iv)?nd(n,fid,'deg',{cls:'ghost'}):nd(n,fid,o.lab||'deg',{ring:o.ring&&o.ring.includes(n.iv)?'ch':null}))};}
+const NAT=[0,2,4,5,7,9,11];
+/* de vijf akkoordgrepen zoals je ze open speelt, per snaar E A D G B e (null = snaar niet gespeeld) */
+const GRIP={maj:{C:[null,3,2,0,1,0],A:[null,0,2,2,2,0],G:[3,2,0,0,0,3],E:[0,2,2,1,0,0],D:[null,null,0,2,3,2]},
+  min:{C:[null,3,1,0,1,null],A:[null,0,2,2,1,0],G:[3,1,0,0,3,3],E:[0,2,2,0,0,0],D:[null,null,0,2,3,1]}};
+const ANCH={C:[1,3],A:[1,0],G:[0,3],E:[0,0],D:[2,0]};   // snaar en fret van de laagste grondtoon in de open greep
+function grip(q,L,root,up){const n=mod(root-OPEN[ANCH[L][0]]-ANCH[L][1])+(up?12:0),notes=[];
+  GRIP[q][L].forEach((o,s)=>{if(o!=null)notes.push(mk(s,n+o,root));});return{n,notes,end:Math.max(...notes.map(x=>x.f))};}
+/* diagram met een of meer grepen; de overige akkoordtonen blijven vaag zichtbaar */
+function GB(q,root,list,o){o=o||{};const gs=list.map(x=>Object.assign(grip(q,x[0],root,x[1]),{L:x[0]})).filter(g=>g.end<=MAXF),one=gs.length===1;
+  const lo=one?Math.max(0,gs[0].n-1):0,hi=one?gs[0].end+1:MAXF,seen=new Set(),dots=[];
+  for(const g of gs)for(const n of g.notes){if(seen.has(key(n)))continue;seen.add(key(n));dots.push(o.only&&!o.only.includes(n.iv)?nd(n,q,'deg',{cls:'ghost'}):nd(n,q,'deg'));}
+  for(const n of getLens(q,root,{t:'all'}).notes)if(!seen.has(key(n))&&n.f>=lo&&n.f<=hi)dots.unshift(nd(n,q,'',{cls:'ghost'}));
+  return{fit:1,lo,hi,dots,wins:gs.map(g=>({start:g.n,end:g.end,label:g.L+(q==='min'?'m':'')})),cap:o.cap};}
+const cagedOrder=(q,root)=>['C','A','G','E','D'].map(L=>[L,grip(q,L,root).n]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+const LESSONS=[
+ [{b:()=>[{fit:1,hi:12,dots:[0,1].flatMap(s=>[...Array(13).keys()].filter(f=>NAT.includes((OPEN[s]+f)%12)).map(f=>P(s,f,NOTE[(OPEN[s]+f)%12])))}]},
+  {b:()=>[{fit:1,lo:2,hi:8,dots:[P(1,3,'C','root'),P(3,5,'C','root'),P(0,3,'G','fifth'),P(2,5,'G','fifth')],links:[{a:[1,3],b:[3,5]},{a:[0,3],b:[2,5]}],cap:'+2 snaren, +2 frets'}]},
+  {b:()=>[{fit:1,lo:3,hi:9,dots:[P(2,5,'G','fifth'),P(4,8,'G','fifth'),P(3,5,'C','root'),P(5,8,'C','root')],links:[{a:[2,5],b:[4,8]},{a:[3,5],b:[5,8]}],cap:'+2 snaren, +3 frets'}]},
+  {b:()=>[{fit:1,hi:15,dots:[P(0,8,'C','root'),P(2,10,'C','root'),P(4,13,'C','root'),P(1,3,'C','root'),P(3,5,'C','root'),P(5,8,'C','root'),P(4,1,'C','root')],links:[{a:[0,8],b:[2,10]},{a:[2,10],b:[4,13]},{a:[1,3],b:[3,5]},{a:[3,5],b:[5,8]}]}]}],
+ [{b:()=>[{fit:1,lo:2,hi:15,dots:[...Array(13).keys()].map(i=>P(1,3+i,DEGN[i%12],ivClass('chr',i%12)))}]},
+  {b:()=>[{fit:1,lo:2,hi:8,dots:[P(0,5,'1','root'),P(1,3,'♭3','third'),P(1,4,'3','third'),P(1,5,'4'),P(1,7,'5','fifth')],links:[{a:[0,5],b:[1,7]}]}]},
+  {b:()=>[{fit:1,lo:2,hi:8,dots:[P(0,5,'1','root'),P(1,7,'5','fifth'),P(2,4,'6'),P(2,5,'♭7','sev'),P(2,6,'7','sev'),P(2,7,'1','root')],links:[{a:[0,5],b:[2,7]}]}]},
+  {b:()=>[{fit:1,lo:3,hi:9,dots:[P(3,5,'1','root'),P(4,4,'♭3','third'),P(4,5,'3','third'),P(4,6,'4'),P(4,8,'5','fifth')],links:[{a:[3,5],b:[4,8]}]}]},
+  {b:()=>[{fit:1,lo:2,hi:8,dots:[P(0,5,'1','root'),P(1,3,'♭3','third'),P(1,4,'3','third'),P(1,5,'4'),P(1,7,'5','fifth'),P(2,4,'6'),P(2,5,'♭7','sev'),P(2,7,'1','root')],links:[{a:[0,5],b:[1,7]},{a:[0,5],b:[2,7]},{a:[2,7],b:[2,5]}]}]}],
+ [{b:()=>[GB('maj',0,[['C']])]},
+  {b:()=>cagedOrder('maj',0).map(L=>GB('maj',0,[[L]],{cap:L+' shape'}))},
+  {b:()=>[GB('maj',0,cagedOrder('maj',0).map(L=>[L]).concat([['C',1]]))]},
+  {b:()=>[GB('maj',0,cagedOrder('maj',0).map(L=>[L]).concat([['C',1]]),{only:[0]})]},
+  {b:()=>[GB('min',9,cagedOrder('min',9).map(L=>[L]).concat([[cagedOrder('min',9)[0],1]]))]},
+  {b:()=>[GB('maj',0,[['E']],{cap:'De greep: E-vorm'}),LB('maj',0,{t:'pos',at:7},{cap:'De positie in de oefening'})]}],
+ [{b:()=>[LB('pmin',9,{t:'pos',at:5},{only:[0,3,7]})]},
+  {b:()=>[LB('pmin',9,{t:'pos',at:5})]},
+  {b:()=>[LB('pmin',9,{t:'all'})]},
+  {b:()=>[LB('pmaj',0,{t:'pos',at:5})]}],
+ [{b:()=>[LB('aeo',9,{t:'pos',at:5},{ring:[2,8]})]},
+  {b:()=>[LB('ion',0,{t:'pos',at:5},{ring:[5,11]})]},
+  {b:()=>[LB('aeo',9,{t:'nps',i:0})]}],
+ [{b:()=>[{fit:1,lo:2,hi:6,dots:[P(3,5,'1','root'),P(4,5,'3','third'),P(5,3,'5','fifth')]}]},
+  {b:()=>[{fit:1,lo:2,hi:14,dots:[P(3,5,'1','root'),P(4,5,'3','third'),P(5,3,'5','fifth'),P(3,9,'3','third'),P(4,8,'5','fifth'),P(5,8,'1','root'),P(3,12,'5','fifth'),P(4,13,'1','root'),P(5,12,'3','third')]}]},
+  {b:()=>[{fit:1,lo:2,hi:14,dots:[P(3,5,'1','root'),P(4,4,'♭3','third'),P(5,3,'5','fifth'),P(3,8,'♭3','third'),P(4,8,'5','fifth'),P(5,8,'1','root'),P(3,12,'5','fifth'),P(4,13,'1','root'),P(5,11,'♭3','third')]}]},
+  {b:()=>[LB('maj',0,{t:'set',i:2})]}],
+ [{b:()=>[LB('m7',9,{t:'pos',at:5})]},
+  {b:()=>[LB('pmin',9,{t:'pos',at:5},{only:[0,3,7,10]})]},
+  {b:()=>[LB('dom7',9,{t:'pos',at:5})]}],
+ [{b:()=>[LB('ion',0,{t:'pos',at:5},{cap:'C majeur'}),LB('dor',2,{t:'pos',at:5},{cap:'D Dorisch'})]},
+  {b:()=>[LB('dor',9,{t:'pos',at:5},{ring:[9],cap:'A Dorisch: de 6'}),LB('phr',9,{t:'pos',at:5},{ring:[1],cap:'A Phrygisch: de ♭2'})]},
+  {b:()=>[LB('mix',9,{t:'pos',at:4},{ring:[10],cap:'A Mixolydisch: de ♭7'}),LB('lyd',9,{t:'pos',at:4},{ring:[6],cap:'A Lydisch: de ♯4'})]},
+  {b:()=>[]}],
+ [{b:()=>[LB('hmin',9,{t:'pos',at:5},{ring:[11]})]},
+  {b:()=>[LB('phd',4,{t:'pos',at:5},{ring:[1,4]})]}],
+ [{b:()=>[LB('aeo',9,{t:'str',i:3})]},
+  {b:()=>[LB('min',9,{t:'all'})]}]
+];
+
+/* ---------- figuren ---------- */
+const FIG={
+  weg1:()=>({fit:1,lo:1,hi:9,dots:[{s:4,f:5,cls:'ghost'},P(3,5,'5','fifth'),P(4,6,'1','root'),P(5,5,'3','third')],links:[{a:[4,5],b:[4,6]}]}),
+  weg2:()=>({fit:1,lo:1,hi:9,dots:[{s:4,f:6,cls:'ghost'},{s:5,f:5,cls:'ghost'},P(3,5,'1','root'),P(4,5,'3','third'),P(5,3,'5','fifth')],links:[{a:[4,6],b:[4,5]},{a:[5,5],b:[5,3]}]}),
+  lees:()=>LB('pmin',9,{t:'pos',at:5}),
+  majstr:()=>LB('ion',0,{t:'str',i:1}),
+  dim:()=>LB('dim',0,{t:'set',i:3}),
+  aug:()=>LB('aug',0,{t:'set',i:3}),
+  blues:()=>LB('blues',9,{t:'pos',at:5},{ring:[6]}),
+  maj7:()=>LB('maj7',0,{t:'pos',at:7}),
+  m7b5:()=>LB('m7b5',11,{t:'pos',at:7}),
+  hminnps:()=>LB('hmin',9,{t:'nps',i:0},{ring:[11]}),
+  diag:()=>LB('aeo',9,{t:'nps',i:2})
+};
+function spec(k){if(FIG[k])return FIG[k]();const m=/^L(\d+)\.(\d+)\.(\d+)$/.exec(k);return LESSONS[+m[1]][+m[2]].b()[+m[3]];}
+const SPECS={};
+function draw(fig,k){SPECS[k]=spec(k);const cap=fig.querySelector('figcaption');
+  const b=document.createElement('button');b.className='play';b.type='button';b.textContent='Play';b.dataset.k=k;cap.appendChild(b);
+  const d=document.createElement('div');d.className='neck';d.innerHTML=board(SPECS[k]);fig.appendChild(d);
+  /* brede halzen blijven leesbaar op een smal scherm: ze schuiven opzij in plaats van te krimpen */
+  const sv=d.querySelector('svg');sv.style.minWidth=Math.min(sv.viewBox.baseVal.width,620)+'px';}
+document.querySelectorAll('figure[data-fig]').forEach(f=>draw(f,f.dataset.fig));
+/* een les met meerdere diagrammen achter elkaar (de vijf CAGED-grepen) */
+document.querySelectorAll('[data-figs]').forEach(box=>{const m=/^L(\d+)\.(\d+)$/.exec(box.dataset.figs),bs=LESSONS[+m[1]][+m[2]].b();
+  bs.forEach((b,i)=>{const f=document.createElement('figure'),c=document.createElement('figcaption');c.innerHTML='<b>'+esc(b.cap||'')+'</b>';f.appendChild(c);box.appendChild(f);draw(f,box.dataset.figs+'.'+i);});});
+document.addEventListener('click',e=>{const b=e.target.closest('.play');if(!b)return;const bd=SPECS[b.dataset.k];Au.hush();
+  let ms=[...new Set(bd.dots.filter(d=>d.cls!=='ghost').map(d=>OPEN[d.s]+d.f))].sort((a,c)=>a-c);if(ms.length>14)ms=ms.filter(m=>m<=ms[0]+12);Au.seq(ms,.3);});
+
+/* ---------- tabellen, berekend uit dezelfde formules als de app ---------- */
+const tbl=(id,head,rows)=>{const t=document.getElementById(id),cap=t.querySelector('caption');
+  t.innerHTML=(cap?cap.outerHTML:'')+'<thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===0?' class="s"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</tbody>';};
+const notes=(fid,root)=>F[fid].iv.map(iv=>nn(root+iv,fid,root)).join(' ');
+const degs=fid=>F[fid].iv.map(iv=>deg(fid,iv)).join(' ');
+
+const IVN=['unison','minor second','major second','minor third','major third','perfect fourth','tritone','perfect fifth','minor sixth','major sixth','minor seventh','major seventh','octave'];
+tbl('tIntervals',['Degree','Name','Frets','From C'],IVN.map((n,i)=>[i===12?'1 (8)':i===6?'♭5 or ♯4':DEGN[i],n,i,i===12?'C':i===6?'G♭ or F♯':nn(i,'chr',0)]));
+
+tbl('tTriads',['Type','Formula','Construction','From C','Sound'],[
+  ['Major',degs('maj'),'major third, then minor third',notes('maj',0),'bright, stable'],
+  ['Minor',degs('min'),'minor third, then major third',notes('min',0),'dark, stable'],
+  ['Diminished',degs('dim'),'two minor thirds',notes('dim',0),'tense, wants to resolve'],
+  ['Augmented',degs('aug'),'two major thirds',notes('aug',0),'suspended, restless']]);
+
+tbl('tSevenths',['Chord','Formula','From A','Triad plus'],[
+  ['maj7',degs('maj7'),notes('maj7',9),'major with a major 7'],
+  ['7 (dominant)',degs('dom7'),notes('dom7',9),'major with a ♭7'],
+  ['m7',degs('m7'),notes('m7',9),'minor with a ♭7'],
+  ['m7♭5',degs('m7b5'),notes('m7b5',9),'diminished with a ♭7']]);
+
+/* toonsoorten in de volgorde van de kwintencirkel */
+tbl('tKeys',['Major','Notes','Key signature','Relative minor'],[0,7,2,9,4,11,6,1,8,3,10,5].map(r=>{const ns=F.ion.iv.map(iv=>nn(r+iv,'ion',r)),k=ns.filter(x=>x.includes('♯')).length,m=ns.filter(x=>x.includes('♭')).length;
+  return[rn(r,'ion'),ns.join(' '),k?k+(k===1?' sharp':' sharps'):m?m+(m===1?' flat':' flats'):'none',nn(r+9,'ion',r)+' minor'];}));
+
+/* akkoorden op elke trap van een ladder */
+function diatonic(fid,root){const iv=F[fid].iv,R=['i','ii','iii','iv','v','vi','vii'];
+  return iv.map((v,i)=>{const t=mod(iv[(i+2)%7]-v),f=mod(iv[(i+4)%7]-v),s=mod(iv[(i+6)%7]-v),maj=t===4,dim=f===6;
+    const num=(maj?R[i].toUpperCase():R[i])+(dim?'°':''),nm=nn(root+v,fid,root);
+    return{num,tri:nm+(dim?'dim':maj?'':'m'),sev:nm+(dim?'m7♭5':maj?(s===11?'maj7':'7'):'m7')};});}
+const dC=diatonic('ion',0),dA=diatonic('aeo',9);
+tbl('tDia',['','1','2','3','4','5','6','7'],[
+  ['C major'].concat(dC.map(x=>x.num)),['triad'].concat(dC.map(x=>x.tri)),
+  ['A minor'].concat(dA.map(x=>x.num)),['triad'].concat(dA.map(x=>x.tri))]);
+tbl('tDia7',['','1','2','3','4','5','6','7'],[['C major'].concat(dC.map(x=>x.sev)),['A minor'].concat(dA.map(x=>x.sev))]);
+
+const MODE=[['ion','1','bright, the ordinary major sound',''],['dor','2','minor, but lighter and more mobile',''],['phr','3','dark and menacing',''],
+  ['lyd','4','floating, dreamy',''],['mix','5','major with a rough edge',''],['aeo','6','the ordinary minor sound',''],['loc','7','unstable, with no resting point','']];
+tbl('tModes',['Mode','Formula','Family','Color note','Starts on degree','Sound'],MODE.map(([fid,n,k])=>{const f=F[fid],mi=f.iv.includes(3);
+  return[fid==='ion'?'Ionian (major)':fid==='aeo'?'Aeolian (minor)':f.n,degs(fid),mi?'minor':'major',(fid==='ion'||fid==='aeo')?'none':f.ch.map(iv=>deg(fid,iv)).join(' and '),n+' of major',k];}));
+
+tbl('tEar',['Degree','Character','Tendency'],[
+  ['1','complete rest, home','stays'],['5','stable and open','stays, or falls to 1'],['3','stable and bright, makes it major','stays'],['♭3','stable and dark, makes it minor','stays'],
+  ['2','floating slightly','falls to 1'],['4','hangs, looks for support','falls to 3 or ♭3'],['6','warm, light','falls to 5'],['♭6','heavy, sad','falls a half step to 5'],
+  ['♭7','rough, bluesy','rises to 1 or falls to 5'],['7','sharp, very tense','rises a half step to 1'],['♭2','dark, menacing','falls a half step to 1'],['♭5 or ♯4','harsh, restless','moves to 5 or 4']]);
+
+tbl('tAll',['Pattern','Formula','From A','Notes'],Object.keys(F).filter(k=>k!=='chr').map(k=>[F[k].n,degs(k),notes(k,9),F[k].tip||(F[k].g==='tri'?'Triad':F[k].g==='arp'?'Seventh chord':F[k].g==='int'?'Root and fifth':'')]));
+})();
+</script>
+
+</body></html>

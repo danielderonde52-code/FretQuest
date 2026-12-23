@@ -1,8 +1,7 @@
 {
  "name": "FretQuest",
  "short_name": "FretQuest",
- "description": "Fretboard-trainer met leerpad",
- "lang": "nl",
+ "description": "Guitar neck trainer / oefenapp voor de gitaarhals",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
