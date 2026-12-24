@@ -37,7 +37,7 @@ Wie ook een artifact-voorvertoning wil: `python3 dev/artifact.py > bestand.html`
   (McLeod Pitch Method met aanslagdetectie); een gehoorde noot komt binnen via `heard(midi,s,f)`. `run.muteUntil` voorkomt dat de app zijn eigen voorbeeld hoort.
 - **Oefeningen**: object `DR`. Elke oefening heeft `n`, `d`, vlaggen (`free`, `gt` gitaar, `ear` gehoor, `nolens`, `fixlens`, `jam`) en `make()`
   dat een vraag teruggeeft van type `choice`, `tap` of `play`. Ronde: `startRound` → `nextQ` → `finish` → `finishRound`.
-  Huidige oefeningen: naam, vind, trap, zoek, bouw, herken, wissel, toon, dicht (scherm); hoor, hvind (gehoor); hspeel (gehoor + gitaar); gnoot, gtrap, gloop, gwissel, jam (gitaar).
+  Huidige oefeningen: naam, vind, trap, zoek, bouw, herken, wissel, toon, dicht, sprong (scherm); hoor, hvind (gehoor); hspeel (gehoor + gitaar); gnoot, gtrap, gloop, gwissel, jam (gitaar).
 - **Akkoorden in de toonsoort** (`toon`): `toonAkk(q,key)` stapelt de zeven akkoorden uit de ladder. Drie soorten vragen (cijfer naar akkoord, akkoord naar cijfer, welk hoort niet). Toonsoort vast per ronde (`run.tk`).
   In mineur wordt de majeur-V nooit als 'hoort er niet bij' gevraagd: die is in de praktijk heel gewoon.
 - **Dichtstbijzijnde drieklank** (`dicht`, vraagtype `tri`): schema's in `SCH` (alleen majeur- en mineurakkoorden, op verzoek), liggingen uit `triV`, afstand `triD` (som van de verschoven frets).
@@ -50,6 +50,8 @@ Wie ook een artifact-voorvertoning wil: `python3 dev/artifact.py > bestand.html`
 - **Een stap in het leerpad** (`stageBody`): eerst de soort kiezen (Op scherm / Op gehoor / Met gitaar, `SOORT`), dan verschijnen de oefeningen.
   Bewust zo: Daniël vond een lijst van 11 oefeningen tegelijk overweldigend.
   Geen suggestie in een stap: wie een stap opent, wil zelf kiezen. Voorstellen horen bij Vandaag.
+- **Stap I in etappes** (`ET`, `etBody`, `etNow`): E-snaar, A-snaar, kruisen en mollen, D/G via octaafsprong, B en hele hals. In `STAGES[0].dr` staat de etappe als tweede waarde (`e1`..`e5`); zonder etappe = hele hals.
+  Voortgang per etappe onder `naam|e1` enz. Is een etappe nog niet gedaan maar de hele-halsversie wel 'groeiend' of beter, dan telt dat niveau (`level`). De app stelt niets voor uit een latere etappe (`etOk`), maar alles staat open.
 - **Beginpunt**: `BEGIN` + `ui.start` (index van de stap). Alleen gevraagd aan wie nog niets geoefend heeft; `plan()` stelt nieuwe stof voor vanaf die stap.
 - **Taal** (`ui.lang`, `EN`): Nederlands is de bron en staat in de code, Engels staat in `ENG` bovenaan het script. **Elke nieuwe tekst**: `tl('...')` of tl`... ${x}` in de code en de vertaling in `ENG.s`
   (of in `ENG.STAGES`, `LESSONS`, `HOW`, `DR`, `TOUR`: zelfde volgorde als in de code). `dev/test.py` loopt alles in beide talen door en meldt ontbrekende vertalingen. Vaste opmaak wordt vertaald door `vertaalOpmaak`.

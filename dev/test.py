@@ -46,12 +46,19 @@ DRILLS = """()=>{const h=__hk,bad=[];let n=0;
       const eigen=h.toonAkk(q,r).map(c=>c.n);if(ls.length===4&&ls.filter(l=>!eigen.includes(l)).join()!==x.choices.find(c=>c.ok).l)bad.push('vreemd akkoord '+q+r+ls);}}
   h.cfg.root=9;h.run.tk=null;
   for(const st of h.STAGES)for(const p of st.dr)if(p[1]&&/Metal|Blackmore/.test(st.t+st.why))bad.push('oude tekst '+st.t);
-  h.run.dk=null;h.run.ear=null;return{n,bad:bad.slice(0,8)};}"""
+  /* noten in etappes: alleen de juiste snaren, zonder kruisen en mollen waar dat hoort, en het octaaf klopt */
+  for(const d of ['naam','vind','gnoot','sprong'])for(let e=d==='sprong'?4:1;e<=5;e++)for(const lv of [0,1]){Object.assign(h.run,{drill:d,et:e,key:'proef',nl:null});if(lv)h.store.stats.proef=Array(20).fill([1,500]);else delete h.store.stats.proef;
+    for(let k=0;k<60;k++){const q=h.DR[d].make(),w='etappe '+d+e+lv;n++;
+      const l=d==='naam'?q.dots:d==='gnoot'?q.seq:q.targets,mag=d==='sprong'?(e===4?[2,3]:[4,5]):e===1?(lv?[0,5]:[0]):e===2?(lv?[0,1]:[1]):h.ET[e].s;
+      if(!l.length||l.some(x=>!mag.includes(x.s)||x.f>15||(e<3&&!h.isNat(h.OPEN[x.s]+x.f))))bad.push(w);
+      if(d==='naam'&&(q.choices.filter(c=>c.ok).length!==1||q.choices.length!==(e<3?7:12)))bad.push(w+' keuzes');
+      if(d==='sprong'&&h.OPEN[q.dots[0].s]+q.dots[0].f+12!==h.OPEN[l[0].s]+l[0].f)bad.push(w+' geen octaaf');}}
+  delete h.store.stats.proef;h.run.et=0;h.run.dk=null;h.run.ear=null;return{n,bad:bad.slice(0,8)};}"""
 LESSONS = """()=>{const h=__hk,bad=[];let n=0;
   if(h.LESSONS.length!==h.STAGES.length)bad.push('aantal lessen != aantal stappen');
   h.LESSONS.forEach((L,i)=>L.forEach((x,j)=>{let bs;try{bs=x.b();}catch(e){bad.push('les '+i+'.'+j+': '+e.message);return;}
     bs.forEach(b=>{n++;for(const d of b.dots)if(d.f<0||d.f>22||d.s<0||d.s>5)bad.push('stip buiten hals '+i+'.'+j);});}));
-  for(const st of h.STAGES)for(const p of st.dr){if(!h.DR[p[0]])bad.push('onbekende oefening '+p[0]);if(p[1]&&!h.F[p[1]])bad.push('onbekend materiaal '+p[1]);if(!h.HOW[p[0]])bad.push('geen denkstap '+p[0]);}
+  for(const st of h.STAGES)for(const p of st.dr){if(!h.DR[p[0]])bad.push('onbekende oefening '+p[0]);if(p[1]&&!h.F[p[1]]&&!/^e[1-5]$/.test(p[1]))bad.push('onbekend materiaal '+p[1]);if(!h.HOW[p[0]])bad.push('geen denkstap '+p[0]);}
   return{n,bad:bad.slice(0,8)};}"""
 ANSWER = """async()=>{const r=__hk.run,q=r.q;await new Promise(z=>setTimeout(z,470));
   if(q.type==='choice')document.querySelectorAll('#prChoices .choice')[q.choices.findIndex(c=>c.ok)].click();
@@ -71,6 +78,7 @@ ENGELS = r"""async()=>{const h=__hk,E=h.ENG,bad=[];let n=0;const NL=/(^|[^A-Za-z
   for(const k in h.F)if(!E.F[k])bad.push('F '+k);for(const k in h.DR)if(!E.DR[k]||!E.HOW[k])bad.push('oefening '+k);
   for(let i=0;i<7;i++){kijk('rondleiding '+i);tourNext.click();}
   startBtn.click();kijk('beginvraag');document.querySelector('#startL button').click();
+  document.querySelectorAll('#stages details')[0].open=true;for(let e=1;e<=5;e++){document.querySelector(`#stages [data-et="${e}"]`).click();kijk('etappe '+e);}
   for(let i=0;i<10;i++){for(const k of ['s','e','g']){const x=document.querySelector(`#stages [data-gi="${i}"][data-gr="${k}"]`);if(x){document.querySelectorAll('#stages details')[i].open=true;x.click();kijk('stap '+i+k);}}
     document.querySelector(`#stages [data-les="${i}"]`).click();kijk('uitleg '+i);document.querySelector('[data-go=pad]').click();}
   dayBtn.click();kijk('verborgen');dayBtn.click();
@@ -141,6 +149,7 @@ async def main():
                     if r['cur'] != st or r['open'] != st or r['n'] < 3 or await pg.is_visible('#startQ'): bad.append(f'beginpunt {st}: {r}')
                 for i in range(10):   # elke stap: hooguit een handvol knoppen, en via de soorten is elke oefening te bereiken
                     r = await pg.evaluate("""i=>{const d=document.querySelectorAll('#stages details')[i];d.open=true;const n=d.querySelectorAll('.sbody button').length,js=new Set();
+                  if(i===0){for(let e=1;e<=5;e++){d.querySelector(`[data-et="${e}"]`).click();d.querySelectorAll('.exrow').forEach(b=>js.add(b.dataset.p));}const w=document.documentElement.scrollWidth<=innerWidth;d.open=false;return{n:n>12?99:1,all:js.size===__hk.STAGES[0].dr.length,w};}
                       for(const k of [...d.querySelectorAll('[data-gr]')].map(b=>b.dataset.gr)){d.querySelector(`[data-gr=${k}]`).click();d.querySelectorAll('.exrow').forEach(b=>js.add(b.dataset.p));}
                       const w=document.documentElement.scrollWidth<=innerWidth;d.querySelector('[data-gr][aria-expanded=true]').click();d.open=false;return{n,all:js.size===__hk.STAGES[i].dr.length,w};}""", i)
                     if r['n'] > 5 or not r['all'] or not r['w']: bad.append(f'stap {i + 1}: {r}')
@@ -155,7 +164,7 @@ async def main():
                     if r != verwacht: bad.append(f'voorstel {stap}: {r} scroll {await pg.evaluate("scrollY")}')
                 await pg.evaluate("()=>{document.querySelector('#stages details:nth-child(6)').open=true}"); await pg.click("#stages [data-gi='5'][data-gr='s']")
                 await pg.wait_for_timeout(700)
-                if not await pg.evaluate("()=>{const r=document.querySelector('.exrow').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}"): bad.append('opengeklapte lijst buiten beeld')
+                if not await pg.evaluate("()=>{const r=document.querySelector('.exrow[data-st=\"5\"]').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}"): bad.append('opengeklapte lijst buiten beeld')
                 chip = pg.locator("#stages .exrow[data-st='5'][data-p='1']"); await chip.click()
                 if not await pg.is_visible('#prRun') or await pg.evaluate("()=>__hk.run.fid+__hk.run.lens.t+scrollY") != 'minset0': bad.append('tik begint niet meteen')
                 await pg.click('#prStop')
@@ -169,6 +178,13 @@ async def main():
                     await pg.click('#prStart')
                     if not await pg.is_visible('#prRun'): bad.append('start niet: ' + d)
                     await pg.click('#prStop')
+                # etappes: begin bij 1; zit die stevig, dan staat 2 klaar; wie de hele hals al kent, staat meteen bij het eind
+                r = await pg.evaluate("""()=>{const h=__hk,o=[h.etNow()],g=Array(10).fill([1,900]);h.store.stats['naam|e1']=g.slice();document.getElementById('t-pad').click();o.push(h.etNow());h.ui.auto=false;h.ui.reps={vind:5};
+              document.querySelector('#stages [data-et="1"]').click();document.querySelector('.exrow[data-p="1"]').click();
+              for(let r=0;r<2;r++){for(let i=0;i<5;i++){h.run.q.born-=999;for(const t of h.run.q.targets)document.querySelector(`#prBoard .tap[data-s='${t.s}'][data-f='${t.f}']`).dispatchEvent(new MouseEvent('click',{bubbles:true}));prNext.click();}if(!r)dAgain.click();}
+              o.push(h.etNow(),!dNext.hidden);dNext.click();o.push(h.run.drill+h.run.et);prStop.click();o.push(document.querySelector('#stages [data-et][aria-expanded=true]').dataset.et);
+              for(const k in h.store.stats)if(/[|]e/.test(k))delete h.store.stats[k];h.store.stats.naam=g.slice();h.store.stats.vind=g.slice();o.push(h.etNow());h.store.stats={};document.getElementById('t-oef').click();return o.join();}""")
+                if r != '1,1,2,true,naam2,2,5': bad.append('etappes: ' + r)
                 # dichtstbijzijnde drieklank: een omweg is goed, met uitleg; de volgende vraag vertrekt vanaf de kortste weg
                 r = await pg.evaluate("""async()=>{const h=__hk;h.ui.auto=true;document.querySelector('[data-ex=dicht]').click();const q=h.run.q,v=q.V.find(w=>!q.best.includes(w));await new Promise(z=>setTimeout(z,470));
                   for(const t of v)document.querySelector(`#prBoard .tap[data-s='${t.s}'][data-f='${t.f}']`).dispatchEvent(new MouseEvent('click',{bubbles:true}));
